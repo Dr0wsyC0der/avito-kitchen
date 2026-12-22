@@ -1,0 +1,25 @@
+name: Load tests
+on:
+  workflow_dispatch:
+    inputs:
+      profile:
+        type: choice
+        description: Профиль k6
+        options: [smoke, load, stress, spike, soak, concurrent, idempotency, mixed]
+        required: true
+permissions:
+  contents: read
+jobs:
+  measure:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 tests/load/run.py "$PROFILE"
+        env:
+          PROFILE: ${{ inputs.profile }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: measurements
+          path: .local/load.jsonl
+          include-hidden-files: true

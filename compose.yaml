@@ -117,6 +117,11 @@ services:
       SIMULATOR_DELIVERY_DELAY: ${SIMULATOR_DELIVERY_DELAY:-200ms}
       SIMULATOR_REJECT_RATE: ${SIMULATOR_REJECT_RATE:-0}
       SIMULATOR_SEED: ${SIMULATOR_SEED:-42}
+  k6:
+    image: grafana/k6:1.4.2
+    profiles: [load]
+    volumes: ["./tests/load:/scripts:ro"]
+    command: ["run", "/scripts/workload.js"]
 volumes:
   restaurant-data:
   kitchen-data:
