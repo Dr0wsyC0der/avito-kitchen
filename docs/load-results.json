@@ -1,0 +1,726 @@
+{
+  "before": [
+    {
+      "profile": "smoke",
+      "vus": 1,
+      "seconds": 6,
+      "duration": 6.136965537,
+      "requests": {
+        "count": 60,
+        "rate": 9.776818793955695
+      },
+      "latency": {
+        "avg": 2.7329807666666666,
+        "max": 30.215959,
+        "med": 1.450682,
+        "p(95)": 6.45996529999999,
+        "p(99)": 22.97079085999996
+      },
+      "failed": {
+        "rate": 0,
+        "passes": 0,
+        "fails": 60
+      },
+      "business": 0,
+      "errors": 0,
+      "create": {
+        "med": 9.85871,
+        "p(95)": 28.1802341,
+        "p(99)": 29.80881402,
+        "avg": 15.451917666666667,
+        "max": 30.215959
+      },
+      "checks": {
+        "rate": 1,
+        "passes": 60,
+        "fails": 0
+      },
+      "cpu_cores": 0.04922333333333333,
+      "rss_mib": 60.5,
+      "connections": 6,
+      "active": 0,
+      "pending": 0,
+      "webhooks_s": 1.9673907116738019,
+      "webhook_delivery_seconds": 0.14558706874006988,
+      "order_confirmation_seconds": 0.70137,
+      "exit": 0
+    },
+    {
+      "profile": "load",
+      "vus": 5,
+      "seconds": 20,
+      "duration": 21.133243354999998,
+      "requests": {
+        "count": 980,
+        "rate": 46.372437185233935
+      },
+      "latency": {
+        "med": 1.1732985,
+        "p(95)": 4.906054399999998,
+        "p(99)": 6.7899445500000075,
+        "avg": 1.6661546153061226,
+        "max": 18.802012
+      },
+      "failed": {
+        "rate": 0,
+        "passes": 0,
+        "fails": 980
+      },
+      "business": 0,
+      "errors": 0,
+      "create": {
+        "p(99)": 15.521194149999998,
+        "avg": 6.018142859999999,
+        "max": 15.95958,
+        "med": 5.4735285000000005,
+        "p(95)": 8.97519209999999
+      },
+      "checks": {
+        "rate": 1,
+        "passes": 980,
+        "fails": 0
+      },
+      "cpu_cores": 0.16333333333333333,
+      "rss_mib": 70.8515625,
+      "connections": 17,
+      "active": 0,
+      "pending": 4,
+      "webhooks_s": 11.796895896368781,
+      "webhook_delivery_seconds": 0.43282342372813415,
+      "order_confirmation_seconds": 1.1201993863636364,
+      "exit": 0
+    },
+    {
+      "profile": "stress",
+      "vus": 12,
+      "seconds": 20,
+      "duration": 33.885226722,
+      "requests": {
+        "count": 3111,
+        "rate": 91.80992134192161
+      },
+      "latency": {
+        "p(95)": 5.373265999999999,
+        "p(99)": 8.3738141,
+        "avg": 9.793700190292501,
+        "max": 24393.766546,
+        "med": 1.415631
+      },
+      "failed": {
+        "rate": 0,
+        "passes": 0,
+        "fails": 3111
+      },
+      "business": 0,
+      "errors": 0,
+      "create": {
+        "med": 5.997573,
+        "p(95)": 10.2711255,
+        "p(99)": 16.76088099999995,
+        "avg": 6.753376826923077,
+        "max": 22.851274
+      },
+      "checks": {
+        "rate": 1,
+        "passes": 3111,
+        "fails": 0
+      },
+      "cpu_cores": 0.4350122242595988,
+      "rss_mib": 73.44921875,
+      "connections": 27,
+      "active": 1,
+      "pending": 8,
+      "webhooks_s": 24.65573360418536,
+      "webhook_delivery_seconds": 0.27020181484625294,
+      "order_confirmation_seconds": 0.7147349738562092,
+      "exit": 0
+    },
+    {
+      "profile": "spike",
+      "vus": 15,
+      "seconds": 12,
+      "duration": 16.780888792000002,
+      "requests": {
+        "rate": 122.93746925869027,
+        "count": 2063
+      },
+      "latency": {
+        "med": 1.482028,
+        "p(95)": 5.667506999999992,
+        "p(99)": 8.40099123999999,
+        "avg": 2.020322803683956,
+        "max": 19.604642
+      },
+      "failed": {
+        "rate": 0,
+        "passes": 0,
+        "fails": 2063
+      },
+      "business": 0,
+      "errors": 0,
+      "create": {
+        "p(99)": 18.771676560000017,
+        "avg": 7.199323844660193,
+        "max": 19.604642,
+        "med": 6.749119,
+        "p(95)": 9.7603647
+      },
+      "checks": {
+        "rate": 1,
+        "passes": 2063,
+        "fails": 0
+      },
+      "cpu_cores": 0.5699999999999998,
+      "rss_mib": 75.75,
+      "connections": 27,
+      "active": 1,
+      "pending": 10,
+      "webhooks_s": 32.3204286537726,
+      "webhook_delivery_seconds": 0.14033046017887083,
+      "order_confirmation_seconds": 0.5565481386138612,
+      "exit": 0
+    },
+    {
+      "profile": "soak",
+      "vus": 3,
+      "seconds": 60,
+      "duration": 65.57460503,
+      "requests": {
+        "count": 1761,
+        "rate": 26.854908225438074
+      },
+      "latency": {
+        "max": 9.952186,
+        "med": 1.197345,
+        "p(95)": 4.57889,
+        "p(99)": 5.8710754000000005,
+        "avg": 1.5769756814310065
+      },
+      "failed": {
+        "rate": 0,
+        "passes": 0,
+        "fails": 1761
+      },
+      "business": 0,
+      "errors": 0,
+      "create": {
+        "p(99)": 9.641974449999998,
+        "avg": 5.384296693181818,
+        "max": 9.952186,
+        "med": 5.0670725,
+        "p(95)": 7.087153149999999
+      },
+      "checks": {
+        "rate": 1,
+        "passes": 1761,
+        "fails": 0
+      },
+      "cpu_cores": 0.3485393073823996,
+      "rss_mib": 80.96484375,
+      "connections": 28,
+      "active": 0,
+      "pending": 3,
+      "webhooks_s": 6.971425371920781,
+      "webhook_delivery_seconds": 0.15313417570960666,
+      "order_confirmation_seconds": 0.6340215287356299,
+      "exit": 0
+    },
+    {
+      "profile": "concurrent",
+      "vus": 8,
+      "seconds": 8,
+      "duration": 8.266294369999999,
+      "requests": {
+        "count": 185,
+        "rate": 22.380040163026518
+      },
+      "latency": {
+        "med": 5.454232,
+        "p(95)": 18.375745399999996,
+        "p(99)": 30.75352923999998,
+        "avg": 7.431461610810816,
+        "max": 41.165477
+      },
+      "failed": {
+        "rate": 0,
+        "passes": 0,
+        "fails": 185
+      },
+      "business": 0,
+      "errors": 0,
+      "create": {
+        "max": 41.165477,
+        "med": 5.454232,
+        "p(95)": 18.375745399999996,
+        "p(99)": 30.75352923999998,
+        "avg": 7.431461610810816
+      },
+      "checks": {
+        "passes": 185,
+        "fails": 0,
+        "rate": 1
+      },
+      "cpu_cores": 0.4966666666666666,
+      "rss_mib": 80.82421875,
+      "connections": 35,
+      "active": 0,
+      "pending": 213,
+      "webhooks_s": 28.674946298378956,
+      "webhook_delivery_seconds": 0.9633592460163076,
+      "order_confirmation_seconds": 1.836389443181817,
+      "exit": 0
+    },
+    {
+      "profile": "idempotency",
+      "vus": 8,
+      "seconds": 8,
+      "duration": 8.028925998,
+      "requests": {
+        "count": 625,
+        "rate": 77.84353724965047
+      },
+      "latency": {
+        "med": 2.061144,
+        "p(95)": 3.878037999999997,
+        "p(99)": 5.097493359999999,
+        "avg": 2.2494882463999994,
+        "max": 6.977699
+      },
+      "failed": {
+        "rate": 0,
+        "passes": 0,
+        "fails": 625
+      },
+      "business": 0,
+      "errors": 0,
+      "create": {
+        "med": 2.061144,
+        "p(95)": 3.878037999999997,
+        "p(99)": 5.097493359999999,
+        "avg": 2.2494882463999994,
+        "max": 6.977699
+      },
+      "checks": {
+        "rate": 1,
+        "passes": 1249,
+        "fails": 0
+      },
+      "cpu_cores": 0.5283686169917211,
+      "rss_mib": 79.78125,
+      "connections": 39,
+      "active": 0,
+      "pending": 302,
+      "webhooks_s": 17.098529781908983,
+      "webhook_delivery_seconds": 3.8301723980934597,
+      "order_confirmation_seconds": 4.183338727272723,
+      "exit": 0
+    },
+    {
+      "profile": "mixed",
+      "vus": 5,
+      "seconds": 15,
+      "duration": 17.783311699000002,
+      "requests": {
+        "count": 736,
+        "rate": 41.38711689124738
+      },
+      "latency": {
+        "p(95)": 4.669388,
+        "p(99)": 5.553366949999999,
+        "avg": 1.5097646086956542,
+        "max": 12.039217,
+        "med": 1.0838510000000001
+      },
+      "failed": {
+        "rate": 0,
+        "passes": 0,
+        "fails": 736
+      },
+      "business": 0,
+      "errors": 0,
+      "create": {
+        "p(99)": 10.915238320000002,
+        "avg": 5.488791783783783,
+        "max": 12.039217,
+        "med": 5.103398,
+        "p(95)": 8.523505999999998
+      },
+      "checks": {
+        "rate": 1,
+        "passes": 736,
+        "fails": 0
+      },
+      "cpu_cores": 0.14276203935171314,
+      "rss_mib": 83.5546875,
+      "connections": 39,
+      "active": 1,
+      "pending": 4,
+      "webhooks_s": 9.880220288815885,
+      "webhook_delivery_seconds": 9.683667951337664,
+      "order_confirmation_seconds": 0.640472103448266,
+      "exit": 0
+    }
+  ],
+  "after": [
+    {
+      "profile": "smoke",
+      "vus": 1,
+      "seconds": 6,
+      "duration": 6.140838486,
+      "requests": {
+        "count": 60,
+        "rate": 9.770652678260328
+      },
+      "latency": {
+        "med": 1.4321315,
+        "p(95)": 6.422949999999981,
+        "p(99)": 24.503895559999926,
+        "avg": 2.895482083333333,
+        "max": 37.668339
+      },
+      "failed": {
+        "rate": 0,
+        "passes": 0,
+        "fails": 60
+      },
+      "business": 0,
+      "errors": 0,
+      "create": {
+        "med": 12.86433,
+        "p(95)": 35.1879381,
+        "p(99)": 37.17225882,
+        "avg": 18.87219966666667,
+        "max": 37.668339
+      },
+      "checks": {
+        "rate": 1,
+        "passes": 60,
+        "fails": 0
+      },
+      "cpu_cores": 0.05333333333333333,
+      "rss_mib": 60.75,
+      "connections": 6,
+      "active": 1,
+      "pending": 1,
+      "webhooks_s": 2.3887526203397536,
+      "webhook_delivery_seconds": 0.15143163774224996,
+      "order_confirmation_seconds": 0.6478290000000001,
+      "exit": 0
+    },
+    {
+      "profile": "load",
+      "vus": 5,
+      "seconds": 20,
+      "duration": 20.586470965,
+      "requests": {
+        "count": 979,
+        "rate": 47.55550388721033
+      },
+      "latency": {
+        "max": 20.468792,
+        "med": 1.17534,
+        "p(95)": 4.994636699999999,
+        "p(99)": 7.367413380000003,
+        "avg": 1.7074228733401446
+      },
+      "failed": {
+        "rate": 0,
+        "passes": 0,
+        "fails": 979
+      },
+      "business": 0,
+      "errors": 0,
+      "create": {
+        "med": 5.4180565000000005,
+        "p(95)": 9.842879599999996,
+        "p(99)": 14.22007800999999,
+        "avg": 6.051895739999999,
+        "max": 16.616448
+      },
+      "checks": {
+        "rate": 1,
+        "passes": 979,
+        "fails": 0
+      },
+      "cpu_cores": 0.175,
+      "rss_mib": 70.64453125,
+      "connections": 18,
+      "active": 0,
+      "pending": 6,
+      "webhooks_s": 12.23154268679956,
+      "webhook_delivery_seconds": 0.31458123905752666,
+      "order_confirmation_seconds": 0.531819228290033,
+      "exit": 0
+    },
+    {
+      "profile": "stress",
+      "vus": 12,
+      "seconds": 20,
+      "duration": 35.79402432,
+      "requests": {
+        "count": 3133,
+        "rate": 87.52857661353906
+      },
+      "latency": {
+        "med": 1.064808,
+        "p(95)": 4.335763999999993,
+        "p(99)": 5.4883177199999995,
+        "avg": 1.4517419128630669,
+        "max": 10.08117
+      },
+      "failed": {
+        "rate": 0,
+        "passes": 0,
+        "fails": 3133
+      },
+      "business": 0,
+      "errors": 0,
+      "create": {
+        "med": 4.813795,
+        "p(95)": 6.696514199999995,
+        "p(99)": 9.407674599999998,
+        "avg": 5.067970789808918,
+        "max": 10.08117
+      },
+      "checks": {
+        "fails": 0,
+        "rate": 1,
+        "passes": 3133
+      },
+      "cpu_cores": 0.35163667166583357,
+      "rss_mib": 72.4375,
+      "connections": 24,
+      "active": 0,
+      "pending": 12,
+      "webhooks_s": 24.93945664165546,
+      "webhook_delivery_seconds": 0.2721793625571599,
+      "order_confirmation_seconds": 0.5768517189542485,
+      "exit": 0
+    },
+    {
+      "profile": "spike",
+      "vus": 15,
+      "seconds": 12,
+      "duration": 18.798737312,
+      "requests": {
+        "count": 2074,
+        "rate": 110.32655893734317
+      },
+      "latency": {
+        "max": 13.134772,
+        "med": 1.098633,
+        "p(95)": 4.462385749999999,
+        "p(99)": 6.377078349999998,
+        "avg": 1.524221001446481
+      },
+      "failed": {
+        "rate": 0,
+        "passes": 0,
+        "fails": 2074
+      },
+      "business": 0,
+      "errors": 0,
+      "create": {
+        "p(95)": 8.863629999999999,
+        "p(99)": 10.598577999999996,
+        "avg": 5.579994752380951,
+        "max": 13.134772,
+        "med": 5.008373
+      },
+      "checks": {
+        "rate": 1,
+        "passes": 2074,
+        "fails": 0
+      },
+      "cpu_cores": 0.4283691726398846,
+      "rss_mib": 75.7734375,
+      "connections": 26,
+      "active": 0,
+      "pending": 13,
+      "webhooks_s": 30.698545848256323,
+      "webhook_delivery_seconds": 0.42417121501315797,
+      "order_confirmation_seconds": 0.6050386176470584,
+      "exit": 0
+    },
+    {
+      "profile": "soak",
+      "vus": 3,
+      "seconds": 60,
+      "duration": 65.55613112799999,
+      "requests": {
+        "count": 1761,
+        "rate": 26.862476014052795
+      },
+      "latency": {
+        "med": 1.168943,
+        "p(95)": 4.430253,
+        "p(99)": 5.837057000000004,
+        "avg": 15.402734214650762,
+        "max": 24396.634271
+      },
+      "failed": {
+        "rate": 0,
+        "passes": 0,
+        "fails": 1761
+      },
+      "business": 0,
+      "errors": 0,
+      "create": {
+        "max": 8.258946,
+        "med": 5.1815355,
+        "p(95)": 7.273755399999999,
+        "p(99)": 7.892862179999998,
+        "avg": 5.42809785227273
+      },
+      "checks": {
+        "rate": 1,
+        "passes": 1761,
+        "fails": 0
+      },
+      "cpu_cores": 0.13167722398177462,
+      "rss_mib": 84.05078125,
+      "connections": 26,
+      "active": 0,
+      "pending": 4,
+      "webhooks_s": 7.154483718736527,
+      "webhook_delivery_seconds": 0.24978664399155795,
+      "order_confirmation_seconds": 2.9497050952380963,
+      "exit": 0
+    },
+    {
+      "profile": "concurrent",
+      "vus": 8,
+      "seconds": 8,
+      "duration": 8.316177244,
+      "requests": {
+        "rate": 22.245798107955764,
+        "count": 185
+      },
+      "latency": {
+        "med": 6.155326,
+        "p(95)": 23.317951399999973,
+        "p(99)": 37.66960639999998,
+        "avg": 8.684433200000003,
+        "max": 50.403695
+      },
+      "failed": {
+        "rate": 0,
+        "passes": 0,
+        "fails": 185
+      },
+      "business": 0,
+      "errors": 0,
+      "create": {
+        "p(95)": 23.317951399999973,
+        "p(99)": 37.66960639999998,
+        "avg": 8.684433200000003,
+        "max": 50.403695,
+        "med": 6.155326
+      },
+      "checks": {
+        "passes": 185,
+        "fails": 0,
+        "rate": 1
+      },
+      "cpu_cores": 0.5583663943990664,
+      "rss_mib": 81.6953125,
+      "connections": 37,
+      "active": 2,
+      "pending": 9,
+      "webhooks_s": 91.71226329707058,
+      "webhook_delivery_seconds": 0.12214041458360696,
+      "order_confirmation_seconds": 0.5414422794117655,
+      "exit": 0
+    },
+    {
+      "profile": "idempotency",
+      "vus": 8,
+      "seconds": 8,
+      "duration": 8.031654182,
+      "requests": {
+        "count": 625,
+        "rate": 77.81709543728958
+      },
+      "latency": {
+        "med": 2.15473,
+        "p(95)": 3.5549245999999983,
+        "p(99)": 4.660959039999998,
+        "avg": 2.2608497055999983,
+        "max": 5.904927
+      },
+      "failed": {
+        "rate": 0,
+        "passes": 0,
+        "fails": 625
+      },
+      "business": 0,
+      "errors": 0,
+      "create": {
+        "med": 2.15473,
+        "p(95)": 3.5549245999999983,
+        "p(99)": 4.660959039999998,
+        "avg": 2.2608497055999983,
+        "max": 5.904927
+      },
+      "checks": {
+        "passes": 1249,
+        "fails": 0,
+        "rate": 1
+      },
+      "cpu_cores": 0.8367236206034339,
+      "rss_mib": 82.91015625,
+      "connections": 37,
+      "active": 3,
+      "pending": 13,
+      "webhooks_s": 0.49511598874532065,
+      "webhook_delivery_seconds": 0.18042361633331438,
+      "order_confirmation_seconds": null,
+      "exit": 0
+    },
+    {
+      "profile": "mixed",
+      "vus": 5,
+      "seconds": 15,
+      "duration": 16.114642784,
+      "requests": {
+        "count": 734,
+        "rate": 45.54863609690301
+      },
+      "latency": {
+        "med": 1.3548879999999999,
+        "p(95)": 4.9481638000000014,
+        "p(99)": 7.220437069999998,
+        "avg": 1.8280315108991827,
+        "max": 22.501281
+      },
+      "failed": {
+        "rate": 0,
+        "passes": 0,
+        "fails": 734
+      },
+      "business": 0,
+      "errors": 0,
+      "create": {
+        "p(99)": 17.525413560000008,
+        "avg": 6.310000243243243,
+        "max": 22.501281,
+        "med": 5.587701,
+        "p(95)": 8.395686999999999
+      },
+      "checks": {
+        "rate": 1,
+        "passes": 734,
+        "fails": 0
+      },
+      "cpu_cores": 0.17832805643503882,
+      "rss_mib": 84.265625,
+      "connections": 37,
+      "active": 1,
+      "pending": 5,
+      "webhooks_s": 12.02422976388862,
+      "webhook_delivery_seconds": 0.2778731517397986,
+      "order_confirmation_seconds": 1.2320648333333364,
+      "exit": 0
+    }
+  ]
+}
