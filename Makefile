@@ -1,5 +1,5 @@
 help:
-	@echo "up down monitoring build logs fmt lint test test-unit test-race coverage check generate generate-api generate-sql migrate-up migrate-down seed test-integration"
+	@echo "up down monitoring build logs fmt lint test test-unit test-race coverage check generate generate-api generate-sql migrate-up migrate-down seed test-integration test-e2e"
 up:
 	docker compose up --build -d
 down:
@@ -17,7 +17,7 @@ test test-unit:
 test-race:
 	go test -race ./...
 coverage:
-	go test -coverprofile=.coverage ./internal/...
+	go test -count=1 -tags=integration -coverpkg=./internal/order,./internal/kitchen,./internal/outbox,./internal/webhook -coverprofile=.coverage ./internal/order ./internal/kitchen ./internal/outbox ./internal/webhook ./tests/integration
 	go tool cover -func=.coverage
 check: build test lint
 	go vet ./...
@@ -40,3 +40,5 @@ test-integration:
 	go test -count=1 -tags=integration ./tests/integration
 monitoring:
 	docker compose --profile monitoring up -d --build
+test-e2e:
+	sh tests/e2e/run.sh

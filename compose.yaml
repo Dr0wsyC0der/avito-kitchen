@@ -104,6 +104,19 @@ services:
       interval: 3s
       timeout: 2s
       retries: 30
+  simulator:
+    profiles: [testing, load]
+    build: .
+    command: ["simulator"]
+    depends_on:
+      restaurant: {condition: service_healthy}
+    environment:
+      STAFF_KEY: ${STAFF_KEY:-demo-staff}
+      SIMULATOR_ACCEPT_DELAY: ${SIMULATOR_ACCEPT_DELAY:-200ms}
+      SIMULATOR_COOKING_DELAY: ${SIMULATOR_COOKING_DELAY:-200ms}
+      SIMULATOR_DELIVERY_DELAY: ${SIMULATOR_DELIVERY_DELAY:-200ms}
+      SIMULATOR_REJECT_RATE: ${SIMULATOR_REJECT_RATE:-0}
+      SIMULATOR_SEED: ${SIMULATOR_SEED:-42}
 volumes:
   restaurant-data:
   kitchen-data:
