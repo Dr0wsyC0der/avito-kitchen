@@ -3,7 +3,7 @@ WORKDIR /src
 COPY go.* ./
 RUN go mod download
 COPY . .
-RUN --mount=type=cache,target=/root/.cache/go-build CGO_ENABLED=0 go build -trimpath -o /out/ ./cmd/...
+RUN --mount=type=cache,target=/root/.cache/go-build CGO_ENABLED=0 go build -trimpath -o /out/ ./cmd/... ./tests/simulator
 
 FROM alpine:3.22.2
 COPY --from=build /out/ /usr/local/bin/
