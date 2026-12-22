@@ -51,5 +51,40 @@ services:
       WEBHOOK_KEYS: '{"10000000-0000-4000-8000-000000000001":"${WEBHOOK_SECRET:-demo-sign}"}'
       LOG_LEVEL: ${LOG_LEVEL:-INFO}
     healthcheck: *health
+  restaurant-db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: leaf
+      POSTGRES_PASSWORD: local-leaf
+      POSTGRES_DB: leaf
+    volumes: [restaurant-data:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U leaf -h 127.0.0.1"]
+      interval: 2s
+      timeout: 2s
+      retries: 30
+  migrate-restaurant:
+    image: migrate/migrate:v4.20.1
+    depends_on:
+      restaurant-db: {condition: service_healthy}
+    volumes: ["./migrations/restaurant:/sql:ro"]
+    entrypoint: ["migrate", "-path", "/sql", "-database", "postgres://leaf:local-leaf@restaurant-db/leaf?sslmode=disable"]
+    command: ["up"]
+  restaurant:
+    build: .
+    command: ["restaurant"]
+    ports: ["127.0.0.1:${RESTAURANT_PORT:-8081}:8080"]
+    depends_on:
+      migrate-restaurant: {condition: service_completed_successfully}
+      api: {condition: service_healthy}
+    environment:
+      DATABASE_URL: postgres://leaf:local-leaf@restaurant-db/leaf?sslmode=disable
+      PLATFORM_URL: http://api:8080
+      PARTNER_KEY: demo-leaf
+      STAFF_KEY: ${STAFF_KEY:-demo-staff}
+      WEBHOOK_SECRET: ${WEBHOOK_SECRET:-demo-sign}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+    healthcheck: *health
 volumes:
+  restaurant-data:
   kitchen-data:
