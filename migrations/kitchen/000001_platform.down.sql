@@ -1,0 +1,1 @@
+DROP TABLE outbox_events,idempotency_keys,order_status_history,order_items,orders,menu_items,menu_categories,restaurant_api_keys,restaurants;
