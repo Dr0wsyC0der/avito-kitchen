@@ -25,12 +25,15 @@ check: build test lint
 generate: generate-sql generate-api
 generate-api:
 	go run github.com/oapi-codegen/oapi-codegen/v2/cmd/oapi-codegen@v2.9.0 -config api/contract.yml api/openapi.yaml
+	go run github.com/oapi-codegen/oapi-codegen/v2/cmd/oapi-codegen@v2.9.0 -config api/staff.yml api/restaurant.yaml
 generate-sql:
 	docker run --rm -v "$(CURDIR):/src" -w /src sqlc/sqlc:1.30.0 generate
 migrate-up:
 	docker compose run --rm migrate up
+	docker compose run --rm migrate-restaurant up
 migrate-down:
 	docker compose run --rm migrate down 1
+	docker compose run --rm migrate-restaurant down 1
 seed:
 	docker compose run --rm seed
 test-integration:

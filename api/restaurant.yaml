@@ -1,0 +1,757 @@
+openapi: 3.0.3
+info:
+  title: Лист · рабочее место
+  version: 1.0.0
+paths:
+  /orders:
+    get:
+      operationId: Queue
+      summary: Список заказов
+      parameters:
+      - name: X-Staff-Key
+        in: header
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 100
+          pattern: \S
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 20
+      - name: offset
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 0
+          maximum: 100000
+          default: 0
+      - name: status
+        in: query
+        required: false
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 100
+          pattern: \S
+      responses:
+        '200':
+          description: Успешная операция
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Ticket'
+        default:
+          description: Ошибка запроса или операции
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /orders/{id}:
+    get:
+      operationId: Inspect
+      summary: Открыть заказ
+      parameters:
+      - name: X-Staff-Key
+        in: header
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 100
+          pattern: \S
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Успешная операция
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Ticket'
+        default:
+          description: Ошибка запроса или операции
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /orders/{id}/accept:
+    post:
+      operationId: Accept
+      summary: Принять заказ
+      parameters:
+      - name: X-Staff-Key
+        in: header
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 100
+          pattern: \S
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Успешная операция
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Ticket'
+        default:
+          description: Ошибка запроса или операции
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /orders/{id}/reject:
+    post:
+      operationId: Reject
+      summary: Отклонить заказ
+      parameters:
+      - name: X-Staff-Key
+        in: header
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 100
+          pattern: \S
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Rejection'
+      responses:
+        '200':
+          description: Успешная операция
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Ticket'
+        default:
+          description: Ошибка запроса или операции
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /orders/{id}/status:
+    patch:
+      operationId: Advance
+      summary: Изменить статус
+      parameters:
+      - name: X-Staff-Key
+        in: header
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 100
+          pattern: \S
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Progress'
+      responses:
+        '200':
+          description: Успешная операция
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Ticket'
+        default:
+          description: Ошибка запроса или операции
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /menu:
+    put:
+      operationId: SyncMenu
+      summary: Обновить позиции по внешнему коду
+      parameters:
+      - name: X-Staff-Key
+        in: header
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 100
+          pattern: \S
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Batch'
+      responses:
+        '204':
+          description: Успешная операция
+        default:
+          description: Ошибка запроса или операции
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /menu/{id}:
+    patch:
+      operationId: EditItem
+      summary: Изменить цену или стоп-лист
+      parameters:
+      - name: X-Staff-Key
+        in: header
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 100
+          pattern: \S
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Edit'
+      responses:
+        '204':
+          description: Успешная операция
+        default:
+          description: Ошибка запроса или операции
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /menu/{id}/stock:
+    patch:
+      operationId: SetStock
+      summary: Установить физический остаток
+      parameters:
+      - name: X-Staff-Key
+        in: header
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 100
+          pattern: \S
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Stock'
+      responses:
+        '204':
+          description: Успешная операция
+        default:
+          description: Ошибка запроса или операции
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /availability:
+    patch:
+      operationId: SetOpen
+      summary: Открыть или закрыть заведение
+      parameters:
+      - name: X-Staff-Key
+        in: header
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 100
+          pattern: \S
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Availability'
+      responses:
+        '204':
+          description: Успешная операция
+        default:
+          description: Ошибка запроса или операции
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /webhooks/orders:
+    post:
+      operationId: Webhook
+      summary: Принять подписанное событие
+      parameters:
+      - name: X-Signature
+        in: header
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 100
+          pattern: \S
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Event'
+      responses:
+        '204':
+          description: Успешная операция
+        default:
+          description: Ошибка запроса или операции
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+components:
+  schemas:
+    Error:
+      type: object
+      additionalProperties: false
+      required:
+      - code
+      - message
+      - request_id
+      properties:
+        code:
+          type: string
+        message:
+          type: string
+        request_id:
+          type: string
+    Venue:
+      type: object
+      additionalProperties: false
+      required:
+      - id
+      - name
+      - kind
+      - is_open
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        kind:
+          type: string
+        is_open:
+          type: boolean
+    Product:
+      type: object
+      additionalProperties: false
+      required:
+      - id
+      - restaurant_id
+      - category
+      - external_id
+      - name
+      - price
+      - available_quantity
+      - stopped
+      properties:
+        id:
+          type: string
+          format: uuid
+        restaurant_id:
+          type: string
+          format: uuid
+        category:
+          type: string
+        external_id:
+          type: string
+        name:
+          type: string
+        price:
+          type: integer
+          format: int64
+          minimum: 1
+        available_quantity:
+          type: integer
+          format: int32
+          minimum: 0
+          nullable: true
+        stopped:
+          type: boolean
+    Line:
+      type: object
+      additionalProperties: false
+      required:
+      - item_id
+      - name
+      - external_id
+      - quantity
+      - price
+      properties:
+        item_id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        external_id:
+          type: string
+        quantity:
+          type: integer
+          format: int32
+          minimum: 0
+        price:
+          type: integer
+          format: int64
+          minimum: 1
+    Change:
+      type: object
+      additionalProperties: false
+      required:
+      - status
+      - actor
+      - changed_at
+      properties:
+        status:
+          type: string
+          enum:
+          - CREATED
+          - ACCEPTED
+          - REJECTED
+          - COOKING
+          - READY
+          - IN_DELIVERY
+          - DELIVERED
+          - CANCELLED
+          - TIMED_OUT
+        actor:
+          type: string
+        changed_at:
+          type: string
+          format: date-time
+    Ticket:
+      type: object
+      additionalProperties: false
+      required:
+      - id
+      - restaurant_id
+      - status
+      - version
+      - created_at
+      - deadline
+      - address
+      - reason
+      - total
+      - items
+      - history
+      properties:
+        id:
+          type: string
+          format: uuid
+        restaurant_id:
+          type: string
+          format: uuid
+        status:
+          type: string
+          enum:
+          - CREATED
+          - ACCEPTED
+          - REJECTED
+          - COOKING
+          - READY
+          - IN_DELIVERY
+          - DELIVERED
+          - CANCELLED
+          - TIMED_OUT
+        version:
+          type: integer
+          format: int32
+          minimum: 0
+        created_at:
+          type: string
+          format: date-time
+        deadline:
+          type: string
+          format: date-time
+        address:
+          type: string
+        reason:
+          type: string
+        total:
+          type: integer
+          format: int64
+          minimum: 1
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Line'
+        history:
+          type: array
+          items:
+            $ref: '#/components/schemas/Change'
+    Choice:
+      type: object
+      additionalProperties: false
+      required:
+      - item_id
+      - quantity
+      - price
+      properties:
+        item_id:
+          type: string
+          format: uuid
+        quantity:
+          type: integer
+          format: int32
+          minimum: 1
+          maximum: 1000
+        price:
+          type: integer
+          format: int64
+          minimum: 1
+    Basket:
+      type: object
+      additionalProperties: false
+      required:
+      - restaurant_id
+      - items
+      properties:
+        restaurant_id:
+          type: string
+          format: uuid
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Choice'
+          minItems: 1
+          maxItems: 100
+    Checkout:
+      type: object
+      additionalProperties: false
+      required:
+      - restaurant_id
+      - items
+      - address
+      properties:
+        restaurant_id:
+          type: string
+          format: uuid
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Choice'
+          minItems: 1
+          maxItems: 100
+        address:
+          type: string
+          minLength: 1
+          maxLength: 300
+          pattern: \S
+      example:
+        restaurant_id: 10000000-0000-4000-8000-000000000001
+        items:
+        - item_id: 30000000-0000-4000-8000-000000000001
+          price: 15000
+          quantity: 1
+        address: Москва, улица Примерная 1
+    Quote:
+      type: object
+      additionalProperties: false
+      required:
+      - total
+      - items
+      properties:
+        total:
+          type: integer
+          format: int64
+          minimum: 1
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Line'
+    Receipt:
+      type: object
+      additionalProperties: false
+      required:
+      - order_id
+      - token
+      - total
+      properties:
+        order_id:
+          type: string
+          format: uuid
+        token:
+          type: string
+        total:
+          type: integer
+          format: int64
+          minimum: 1
+      example:
+        order_id: 40000000-0000-4000-8000-000000000001
+        token: example-only
+        total: 15000
+    Rejection:
+      type: object
+      additionalProperties: false
+      required:
+      - reason
+      properties:
+        reason:
+          type: string
+          minLength: 1
+          maxLength: 100
+          pattern: \S
+    Progress:
+      type: object
+      additionalProperties: false
+      required:
+      - status
+      properties:
+        status:
+          type: string
+          enum:
+          - COOKING
+          - READY
+          - IN_DELIVERY
+          - DELIVERED
+    Listing:
+      type: object
+      additionalProperties: false
+      required:
+      - category
+      - name
+      - external_id
+      - price
+      - stock_quantity
+      - stopped
+      properties:
+        category:
+          type: string
+          minLength: 1
+          maxLength: 100
+          pattern: \S
+        name:
+          type: string
+          minLength: 1
+          maxLength: 100
+          pattern: \S
+        external_id:
+          type: string
+          minLength: 1
+          maxLength: 100
+          pattern: \S
+        price:
+          type: integer
+          format: int64
+          minimum: 1
+        stock_quantity:
+          type: integer
+          format: int32
+          minimum: 0
+          nullable: true
+        stopped:
+          type: boolean
+    Batch:
+      type: object
+      additionalProperties: false
+      required:
+      - items
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Listing'
+          minItems: 1
+          maxItems: 200
+    Edit:
+      type: object
+      additionalProperties: false
+      properties:
+        price:
+          type: integer
+          format: int64
+          minimum: 1
+        stopped:
+          type: boolean
+      minProperties: 1
+    Stock:
+      type: object
+      additionalProperties: false
+      required:
+      - stock_quantity
+      properties:
+        stock_quantity:
+          type: integer
+          format: int32
+          minimum: 0
+          nullable: true
+    Availability:
+      type: object
+      additionalProperties: false
+      required:
+      - is_open
+      properties:
+        is_open:
+          type: boolean
+    Event:
+      type: object
+      additionalProperties: false
+      required:
+      - event_id
+      - event_type
+      - event_version
+      - occurred_at
+      - order
+      properties:
+        event_id:
+          type: string
+          format: uuid
+        event_type:
+          type: string
+        event_version:
+          type: integer
+          format: int32
+          minimum: 0
+        occurred_at:
+          type: string
+          format: date-time
+        order:
+          $ref: '#/components/schemas/Ticket'
