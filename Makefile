@@ -1,5 +1,5 @@
 help:
-	@echo "up down monitoring build logs fmt lint test test-unit test-race coverage check generate generate-api generate-sql migrate-up migrate-down seed test-integration test-e2e"
+	@echo "up down monitoring build logs fmt lint test test-unit test-race coverage check generate generate-api generate-sql migrate-up migrate-down seed test-integration test-e2e load-smoke load-test load-stress load-spike load-soak load-concurrent load-idempotency load-mixed"
 up:
 	docker compose up --build -d
 down:
@@ -42,3 +42,8 @@ monitoring:
 	docker compose --profile monitoring up -d --build
 test-e2e:
 	sh tests/e2e/run.sh
+PYTHON ?= python3
+load-test:
+	$(PYTHON) tests/load/run.py load
+load-smoke load-stress load-spike load-soak load-concurrent load-idempotency load-mixed:
+	$(PYTHON) tests/load/run.py $(patsubst load-%,%,$@)

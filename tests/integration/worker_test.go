@@ -10,6 +10,7 @@ import (
 	"github.com/stretchr/testify/require"
 	"net/http"
 	"net/http/httptest"
+	"strconv"
 	"sync"
 	"sync/atomic"
 	"testing"
@@ -61,4 +62,25 @@ func TestLeaseAndTimeout(t *testing.T) {
 	var reserved int
 	require.NoError(t, pool.QueryRow(ctx, "SELECT reserved_quantity FROM menu_items WHERE id=$1", bun).Scan(&reserved))
 	require.Zero(t, reserved)
+}
+func TestFullBatchSignalsImmediatePoll(t *testing.T) {
+	pool := database(t)
+	ctx := t.Context()
+	s := kitchen.New(pool, time.Minute, "test")
+	var hits atomic.Int32
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) { hits.Add(1); w.WriteHeader(204) }))
+	defer server.Close()
+	_, err := pool.Exec(ctx, "UPDATE restaurants SET webhook_url=$1 WHERE id=$2", server.URL, leaf)
+	require.NoError(t, err)
+	b := cart()
+	b.Items[0] = order.Choice{ID: "30000000-0000-4000-8000-000000000001", Quantity: 1, Price: 15000}
+	for i := range 17 {
+		_, err := s.Create(ctx, b, strconv.Itoa(i))
+		require.NoError(t, err)
+	}
+	w := outbox.New(pool, map[string]string{leaf: "test"})
+	require.True(t, w.Tick(ctx))
+	require.EqualValues(t, 16, hits.Load())
+	require.False(t, w.Tick(ctx))
+	require.EqualValues(t, 17, hits.Load())
 }

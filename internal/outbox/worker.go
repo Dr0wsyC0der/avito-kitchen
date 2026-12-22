@@ -20,6 +20,8 @@ import (
 )
 
 const maxAttempts = 8
+const batchSize = 16
+const pollInterval = 250 * time.Millisecond
 
 type Worker struct {
 	q       *db.Queries
@@ -32,7 +34,7 @@ func New(pool *pgxpool.Pool, secrets map[string]string) *Worker {
 	return &Worker{q: db.New(pool), store: kitchen.New(pool, 0, ""), secrets: secrets, client: &http.Client{Timeout: 3 * time.Second, CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}}
 }
 func (w *Worker) Run(ctx context.Context) {
-	ticker := time.NewTicker(250 * time.Millisecond)
+	ticker := time.NewTimer(pollInterval)
 	defer ticker.Stop()
 	cleanup := time.NewTicker(time.Minute)
 	defer cleanup.Stop()
@@ -41,7 +43,13 @@ func (w *Worker) Run(ctx context.Context) {
 		case <-ctx.Done():
 			return
 		case <-ticker.C:
-			w.Tick(ctx)
+			delay := pollInterval
+			// Полная партия указывает на возможный хвост очереди. Следующий захват
+			// можно сделать сразу, сохраняя предел числа одновременных HTTP-запросов.
+			if w.Tick(ctx) {
+				delay = 0
+			}
+			ticker.Reset(delay)
 		case <-cleanup.C:
 			if err := w.q.CleanKeys(ctx); err != nil {
 				slog.Error("key cleanup failed")
@@ -52,7 +60,7 @@ func (w *Worker) Run(ctx context.Context) {
 		}
 	}
 }
-func (w *Worker) Tick(ctx context.Context) {
+func (w *Worker) Tick(ctx context.Context) bool {
 	if m := metrics.From(ctx); m != nil {
 		if d, err := w.q.Depth(ctx); err == nil {
 			m.Depth.Set(float64(d.Pending))
@@ -62,7 +70,7 @@ func (w *Worker) Tick(ctx context.Context) {
 	ids, err := w.q.Due(ctx)
 	if err != nil {
 		slog.Error("deadline scan failed")
-		return
+		return false
 	}
 	for _, id := range ids {
 		_, err = w.store.Move(ctx, id, order.Action{Actor: "worker", Target: "TIMED_OUT"})
@@ -70,10 +78,10 @@ func (w *Worker) Tick(ctx context.Context) {
 			slog.Warn("timeout failed", "order_id", id)
 		}
 	}
-	events, err := w.q.Claim(ctx, 16)
+	events, err := w.q.Claim(ctx, batchSize)
 	if err != nil {
 		slog.Error("claim failed")
-		return
+		return false
 	}
 	// Новые партии после остановки не берём. У уже выданной партии есть ограниченное время.
 	drain, cancel := context.WithTimeout(context.WithoutCancel(ctx), 10*time.Second)
@@ -85,6 +93,7 @@ func (w *Worker) Tick(ctx context.Context) {
 		group.Go(func() { defer func() { <-slots }(); w.process(drain, event) })
 	}
 	group.Wait()
+	return len(events) == batchSize
 }
 func retry(attempt int32) (string, time.Duration) {
 	if attempt >= maxAttempts {
