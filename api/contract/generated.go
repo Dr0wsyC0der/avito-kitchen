@@ -63,6 +63,30 @@ func (e ChangeStatus) Valid() bool {
 	}
 }
 
+// Defines values for ProgressStatus.
+const (
+	ProgressStatusCOOKING    ProgressStatus = "COOKING"
+	ProgressStatusDELIVERED  ProgressStatus = "DELIVERED"
+	ProgressStatusINDELIVERY ProgressStatus = "IN_DELIVERY"
+	ProgressStatusREADY      ProgressStatus = "READY"
+)
+
+// Valid indicates whether the value is a known member of the ProgressStatus enum.
+func (e ProgressStatus) Valid() bool {
+	switch e {
+	case ProgressStatusCOOKING:
+		return true
+	case ProgressStatusDELIVERED:
+		return true
+	case ProgressStatusINDELIVERY:
+		return true
+	case ProgressStatusREADY:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for TicketStatus.
 const (
 	TicketStatusACCEPTED   TicketStatus = "ACCEPTED"
@@ -102,10 +126,20 @@ func (e TicketStatus) Valid() bool {
 	}
 }
 
+// Availability defines model for Availability.
+type Availability struct {
+	IsOpen bool `json:"is_open"`
+}
+
 // Basket defines model for Basket.
 type Basket struct {
 	Items        []Choice           `json:"items"`
 	RestaurantId openapi_types.UUID `json:"restaurant_id"`
+}
+
+// Batch defines model for Batch.
+type Batch struct {
+	Items []Listing `json:"items"`
 }
 
 // Change defines model for Change.
@@ -132,6 +166,12 @@ type Choice struct {
 	Quantity int32              `json:"quantity"`
 }
 
+// Edit defines model for Edit.
+type Edit struct {
+	Price   *int64 `json:"price,omitempty"`
+	Stopped *bool  `json:"stopped,omitempty"`
+}
+
 // Error defines model for Error.
 type Error struct {
 	Code      string `json:"code"`
@@ -148,6 +188,16 @@ type Line struct {
 	Quantity   int32              `json:"quantity"`
 }
 
+// Listing defines model for Listing.
+type Listing struct {
+	Category      string `json:"category"`
+	ExternalId    string `json:"external_id"`
+	Name          string `json:"name"`
+	Price         int64  `json:"price"`
+	StockQuantity *int32 `json:"stock_quantity"`
+	Stopped       bool   `json:"stopped"`
+}
+
 // Product defines model for Product.
 type Product struct {
 	AvailableQuantity *int32             `json:"available_quantity"`
@@ -160,6 +210,14 @@ type Product struct {
 	Stopped           bool               `json:"stopped"`
 }
 
+// Progress defines model for Progress.
+type Progress struct {
+	Status ProgressStatus `json:"status"`
+}
+
+// ProgressStatus defines model for Progress.Status.
+type ProgressStatus string
+
 // Quote defines model for Quote.
 type Quote struct {
 	Items []Line `json:"items"`
@@ -171,6 +229,16 @@ type Receipt struct {
 	OrderId openapi_types.UUID `json:"order_id"`
 	Token   string             `json:"token"`
 	Total   int64              `json:"total"`
+}
+
+// Rejection defines model for Rejection.
+type Rejection struct {
+	Reason string `json:"reason"`
+}
+
+// Stock defines model for Stock.
+type Stock struct {
+	StockQuantity *int32 `json:"stock_quantity"`
 }
 
 // Ticket defines model for Ticket.
@@ -214,6 +282,54 @@ type CancelParams struct {
 	XOrderToken string `json:"X-Order-Token"`
 }
 
+// SetOpenParams defines parameters for SetOpen.
+type SetOpenParams struct {
+	XAPIKey string `json:"X-API-Key"`
+}
+
+// SyncMenuParams defines parameters for SyncMenu.
+type SyncMenuParams struct {
+	XAPIKey string `json:"X-API-Key"`
+}
+
+// EditItemParams defines parameters for EditItem.
+type EditItemParams struct {
+	XAPIKey string `json:"X-API-Key"`
+}
+
+// SetStockParams defines parameters for SetStock.
+type SetStockParams struct {
+	XAPIKey string `json:"X-API-Key"`
+}
+
+// QueueParams defines parameters for Queue.
+type QueueParams struct {
+	Limit   *int    `form:"limit,omitempty" json:"limit,omitempty"`
+	Offset  *int    `form:"offset,omitempty" json:"offset,omitempty"`
+	Status  *string `form:"status,omitempty" json:"status,omitempty"`
+	XAPIKey string  `json:"X-API-Key"`
+}
+
+// InspectParams defines parameters for Inspect.
+type InspectParams struct {
+	XAPIKey string `json:"X-API-Key"`
+}
+
+// AcceptParams defines parameters for Accept.
+type AcceptParams struct {
+	XAPIKey string `json:"X-API-Key"`
+}
+
+// RejectParams defines parameters for Reject.
+type RejectParams struct {
+	XAPIKey string `json:"X-API-Key"`
+}
+
+// AdvanceParams defines parameters for Advance.
+type AdvanceParams struct {
+	XAPIKey string `json:"X-API-Key"`
+}
+
 // ListVenuesParams defines parameters for ListVenues.
 type ListVenuesParams struct {
 	Limit  *int    `form:"limit,omitempty" json:"limit,omitempty"`
@@ -242,6 +358,24 @@ type CreateJSONRequestBody = Checkout
 
 // PreviewJSONRequestBody defines body for Preview for application/json ContentType.
 type PreviewJSONRequestBody = Basket
+
+// SetOpenJSONRequestBody defines body for SetOpen for application/json ContentType.
+type SetOpenJSONRequestBody = Availability
+
+// SyncMenuJSONRequestBody defines body for SyncMenu for application/json ContentType.
+type SyncMenuJSONRequestBody = Batch
+
+// EditItemJSONRequestBody defines body for EditItem for application/json ContentType.
+type EditItemJSONRequestBody = Edit
+
+// SetStockJSONRequestBody defines body for SetStock for application/json ContentType.
+type SetStockJSONRequestBody = Stock
+
+// RejectJSONRequestBody defines body for Reject for application/json ContentType.
+type RejectJSONRequestBody = Rejection
+
+// AdvanceJSONRequestBody defines body for Advance for application/json ContentType.
+type AdvanceJSONRequestBody = Progress
 
 // RequestEditorFn is the function signature for the RequestEditor callback function
 type RequestEditorFn func(ctx context.Context, req *http.Request) error
@@ -355,6 +489,105 @@ type ClientInterface interface {
 	// Corresponds with POST /api/v1/orders/{id}/cancel (the `Cancel` operationId).
 	Cancel(ctx context.Context, id openapi_types.UUID, params *CancelParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// SetOpenWithBody Открыть или закрыть заведение
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with PATCH /api/v1/partner/availability (the `SetOpen` operationId).
+	SetOpenWithBody(ctx context.Context, params *SetOpenParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// SetOpen Открыть или закрыть заведение
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with PATCH /api/v1/partner/availability (the `SetOpen` operationId).
+	SetOpen(ctx context.Context, params *SetOpenParams, body SetOpenJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// SyncMenuWithBody Обновить позиции по внешнему коду
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with PUT /api/v1/partner/menu (the `SyncMenu` operationId).
+	SyncMenuWithBody(ctx context.Context, params *SyncMenuParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// SyncMenu Обновить позиции по внешнему коду
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with PUT /api/v1/partner/menu (the `SyncMenu` operationId).
+	SyncMenu(ctx context.Context, params *SyncMenuParams, body SyncMenuJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// EditItemWithBody Изменить цену или стоп-лист
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with PATCH /api/v1/partner/menu/{id} (the `EditItem` operationId).
+	EditItemWithBody(ctx context.Context, id openapi_types.UUID, params *EditItemParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// EditItem Изменить цену или стоп-лист
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with PATCH /api/v1/partner/menu/{id} (the `EditItem` operationId).
+	EditItem(ctx context.Context, id openapi_types.UUID, params *EditItemParams, body EditItemJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// SetStockWithBody Установить физический остаток
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with PATCH /api/v1/partner/menu/{id}/stock (the `SetStock` operationId).
+	SetStockWithBody(ctx context.Context, id openapi_types.UUID, params *SetStockParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// SetStock Установить физический остаток
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with PATCH /api/v1/partner/menu/{id}/stock (the `SetStock` operationId).
+	SetStock(ctx context.Context, id openapi_types.UUID, params *SetStockParams, body SetStockJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// Queue Список заказов
+	//
+	// Corresponds with GET /api/v1/partner/orders (the `Queue` operationId).
+	Queue(ctx context.Context, params *QueueParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// Inspect Открыть заказ
+	//
+	// Corresponds with GET /api/v1/partner/orders/{id} (the `Inspect` operationId).
+	Inspect(ctx context.Context, id openapi_types.UUID, params *InspectParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// Accept Принять заказ
+	//
+	// Corresponds with POST /api/v1/partner/orders/{id}/accept (the `Accept` operationId).
+	Accept(ctx context.Context, id openapi_types.UUID, params *AcceptParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// RejectWithBody Отклонить заказ
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /api/v1/partner/orders/{id}/reject (the `Reject` operationId).
+	RejectWithBody(ctx context.Context, id openapi_types.UUID, params *RejectParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// Reject Отклонить заказ
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /api/v1/partner/orders/{id}/reject (the `Reject` operationId).
+	Reject(ctx context.Context, id openapi_types.UUID, params *RejectParams, body RejectJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// AdvanceWithBody Изменить статус
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with PATCH /api/v1/partner/orders/{id}/status (the `Advance` operationId).
+	AdvanceWithBody(ctx context.Context, id openapi_types.UUID, params *AdvanceParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// Advance Изменить статус
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with PATCH /api/v1/partner/orders/{id}/status (the `Advance` operationId).
+	Advance(ctx context.Context, id openapi_types.UUID, params *AdvanceParams, body AdvanceJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// ListVenues Каталог заведений
 	//
 	// Corresponds with GET /api/v1/restaurants (the `ListVenues` operationId).
@@ -464,6 +697,255 @@ func (c *Client) GetOrder(ctx context.Context, id openapi_types.UUID, params *Ge
 // Corresponds with POST /api/v1/orders/{id}/cancel (the `Cancel` operationId).
 func (c *Client) Cancel(ctx context.Context, id openapi_types.UUID, params *CancelParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewCancelRequest(c.Server, id, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// SetOpenWithBody Открыть или закрыть заведение
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with PATCH /api/v1/partner/availability (the `SetOpen` operationId).
+func (c *Client) SetOpenWithBody(ctx context.Context, params *SetOpenParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewSetOpenRequestWithBody(c.Server, params, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// SetOpen Открыть или закрыть заведение
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with PATCH /api/v1/partner/availability (the `SetOpen` operationId).
+func (c *Client) SetOpen(ctx context.Context, params *SetOpenParams, body SetOpenJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewSetOpenRequest(c.Server, params, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// SyncMenuWithBody Обновить позиции по внешнему коду
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with PUT /api/v1/partner/menu (the `SyncMenu` operationId).
+func (c *Client) SyncMenuWithBody(ctx context.Context, params *SyncMenuParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewSyncMenuRequestWithBody(c.Server, params, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// SyncMenu Обновить позиции по внешнему коду
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with PUT /api/v1/partner/menu (the `SyncMenu` operationId).
+func (c *Client) SyncMenu(ctx context.Context, params *SyncMenuParams, body SyncMenuJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewSyncMenuRequest(c.Server, params, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// EditItemWithBody Изменить цену или стоп-лист
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with PATCH /api/v1/partner/menu/{id} (the `EditItem` operationId).
+func (c *Client) EditItemWithBody(ctx context.Context, id openapi_types.UUID, params *EditItemParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewEditItemRequestWithBody(c.Server, id, params, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// EditItem Изменить цену или стоп-лист
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with PATCH /api/v1/partner/menu/{id} (the `EditItem` operationId).
+func (c *Client) EditItem(ctx context.Context, id openapi_types.UUID, params *EditItemParams, body EditItemJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewEditItemRequest(c.Server, id, params, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// SetStockWithBody Установить физический остаток
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with PATCH /api/v1/partner/menu/{id}/stock (the `SetStock` operationId).
+func (c *Client) SetStockWithBody(ctx context.Context, id openapi_types.UUID, params *SetStockParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewSetStockRequestWithBody(c.Server, id, params, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// SetStock Установить физический остаток
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with PATCH /api/v1/partner/menu/{id}/stock (the `SetStock` operationId).
+func (c *Client) SetStock(ctx context.Context, id openapi_types.UUID, params *SetStockParams, body SetStockJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewSetStockRequest(c.Server, id, params, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// Queue Список заказов
+//
+// Corresponds with GET /api/v1/partner/orders (the `Queue` operationId).
+func (c *Client) Queue(ctx context.Context, params *QueueParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewQueueRequest(c.Server, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// Inspect Открыть заказ
+//
+// Corresponds with GET /api/v1/partner/orders/{id} (the `Inspect` operationId).
+func (c *Client) Inspect(ctx context.Context, id openapi_types.UUID, params *InspectParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewInspectRequest(c.Server, id, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// Accept Принять заказ
+//
+// Corresponds with POST /api/v1/partner/orders/{id}/accept (the `Accept` operationId).
+func (c *Client) Accept(ctx context.Context, id openapi_types.UUID, params *AcceptParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewAcceptRequest(c.Server, id, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// RejectWithBody Отклонить заказ
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /api/v1/partner/orders/{id}/reject (the `Reject` operationId).
+func (c *Client) RejectWithBody(ctx context.Context, id openapi_types.UUID, params *RejectParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewRejectRequestWithBody(c.Server, id, params, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// Reject Отклонить заказ
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /api/v1/partner/orders/{id}/reject (the `Reject` operationId).
+func (c *Client) Reject(ctx context.Context, id openapi_types.UUID, params *RejectParams, body RejectJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewRejectRequest(c.Server, id, params, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// AdvanceWithBody Изменить статус
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with PATCH /api/v1/partner/orders/{id}/status (the `Advance` operationId).
+func (c *Client) AdvanceWithBody(ctx context.Context, id openapi_types.UUID, params *AdvanceParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewAdvanceRequestWithBody(c.Server, id, params, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// Advance Изменить статус
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with PATCH /api/v1/partner/orders/{id}/status (the `Advance` operationId).
+func (c *Client) Advance(ctx context.Context, id openapi_types.UUID, params *AdvanceParams, body AdvanceJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewAdvanceRequest(c.Server, id, params, body)
 	if err != nil {
 		return nil, err
 	}
@@ -715,6 +1197,537 @@ func NewCancelRequest(server string, id openapi_types.UUID, params *CancelParams
 		}
 
 		req.Header.Set("X-Order-Token", headerParam0)
+
+	}
+
+	return req, nil
+}
+
+// NewSetOpenRequest calls the generic SetOpen builder with application/json body
+func NewSetOpenRequest(server string, params *SetOpenParams, body SetOpenJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := runtime.JSONMarshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewSetOpenRequestWithBody(server, params, "application/json", bodyReader)
+}
+
+// NewSetOpenRequestWithBody constructs an http.Request for the SetOpen method, with any body, and a specified content type
+func NewSetOpenRequestWithBody(server string, params *SetOpenParams, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := "/api/v1/partner/availability"
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPatch, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	if params != nil {
+
+		var headerParam0 string
+
+		headerParam0, err = runtime.StyleParamWithOptions("simple", false, "X-API-Key", params.XAPIKey, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("X-API-Key", headerParam0)
+
+	}
+
+	return req, nil
+}
+
+// NewSyncMenuRequest calls the generic SyncMenu builder with application/json body
+func NewSyncMenuRequest(server string, params *SyncMenuParams, body SyncMenuJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := runtime.JSONMarshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewSyncMenuRequestWithBody(server, params, "application/json", bodyReader)
+}
+
+// NewSyncMenuRequestWithBody constructs an http.Request for the SyncMenu method, with any body, and a specified content type
+func NewSyncMenuRequestWithBody(server string, params *SyncMenuParams, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := "/api/v1/partner/menu"
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPut, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	if params != nil {
+
+		var headerParam0 string
+
+		headerParam0, err = runtime.StyleParamWithOptions("simple", false, "X-API-Key", params.XAPIKey, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("X-API-Key", headerParam0)
+
+	}
+
+	return req, nil
+}
+
+// NewEditItemRequest calls the generic EditItem builder with application/json body
+func NewEditItemRequest(server string, id openapi_types.UUID, params *EditItemParams, body EditItemJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := runtime.JSONMarshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewEditItemRequestWithBody(server, id, params, "application/json", bodyReader)
+}
+
+// NewEditItemRequestWithBody constructs an http.Request for the EditItem method, with any body, and a specified content type
+func NewEditItemRequestWithBody(server string, id openapi_types.UUID, params *EditItemParams, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "id", id, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := "/api/v1/partner/menu/" + pathParam0
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPatch, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	if params != nil {
+
+		var headerParam0 string
+
+		headerParam0, err = runtime.StyleParamWithOptions("simple", false, "X-API-Key", params.XAPIKey, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("X-API-Key", headerParam0)
+
+	}
+
+	return req, nil
+}
+
+// NewSetStockRequest calls the generic SetStock builder with application/json body
+func NewSetStockRequest(server string, id openapi_types.UUID, params *SetStockParams, body SetStockJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := runtime.JSONMarshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewSetStockRequestWithBody(server, id, params, "application/json", bodyReader)
+}
+
+// NewSetStockRequestWithBody constructs an http.Request for the SetStock method, with any body, and a specified content type
+func NewSetStockRequestWithBody(server string, id openapi_types.UUID, params *SetStockParams, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "id", id, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := "/api/v1/partner/menu/" + pathParam0 + "/stock"
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPatch, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	if params != nil {
+
+		var headerParam0 string
+
+		headerParam0, err = runtime.StyleParamWithOptions("simple", false, "X-API-Key", params.XAPIKey, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("X-API-Key", headerParam0)
+
+	}
+
+	return req, nil
+}
+
+// NewQueueRequest constructs an http.Request for the Queue method
+func NewQueueRequest(server string, params *QueueParams) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := "/api/v1/partner/orders"
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.Limit != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "limit", *params.Limit, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Offset != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "offset", *params.Offset, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Status != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "status", *params.Status, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+
+		var headerParam0 string
+
+		headerParam0, err = runtime.StyleParamWithOptions("simple", false, "X-API-Key", params.XAPIKey, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("X-API-Key", headerParam0)
+
+	}
+
+	return req, nil
+}
+
+// NewInspectRequest constructs an http.Request for the Inspect method
+func NewInspectRequest(server string, id openapi_types.UUID, params *InspectParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "id", id, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := "/api/v1/partner/orders/" + pathParam0
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+
+		var headerParam0 string
+
+		headerParam0, err = runtime.StyleParamWithOptions("simple", false, "X-API-Key", params.XAPIKey, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("X-API-Key", headerParam0)
+
+	}
+
+	return req, nil
+}
+
+// NewAcceptRequest constructs an http.Request for the Accept method
+func NewAcceptRequest(server string, id openapi_types.UUID, params *AcceptParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "id", id, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := "/api/v1/partner/orders/" + pathParam0 + "/accept"
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+
+		var headerParam0 string
+
+		headerParam0, err = runtime.StyleParamWithOptions("simple", false, "X-API-Key", params.XAPIKey, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("X-API-Key", headerParam0)
+
+	}
+
+	return req, nil
+}
+
+// NewRejectRequest calls the generic Reject builder with application/json body
+func NewRejectRequest(server string, id openapi_types.UUID, params *RejectParams, body RejectJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := runtime.JSONMarshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewRejectRequestWithBody(server, id, params, "application/json", bodyReader)
+}
+
+// NewRejectRequestWithBody constructs an http.Request for the Reject method, with any body, and a specified content type
+func NewRejectRequestWithBody(server string, id openapi_types.UUID, params *RejectParams, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "id", id, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := "/api/v1/partner/orders/" + pathParam0 + "/reject"
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	if params != nil {
+
+		var headerParam0 string
+
+		headerParam0, err = runtime.StyleParamWithOptions("simple", false, "X-API-Key", params.XAPIKey, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("X-API-Key", headerParam0)
+
+	}
+
+	return req, nil
+}
+
+// NewAdvanceRequest calls the generic Advance builder with application/json body
+func NewAdvanceRequest(server string, id openapi_types.UUID, params *AdvanceParams, body AdvanceJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := runtime.JSONMarshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewAdvanceRequestWithBody(server, id, params, "application/json", bodyReader)
+}
+
+// NewAdvanceRequestWithBody constructs an http.Request for the Advance method, with any body, and a specified content type
+func NewAdvanceRequestWithBody(server string, id openapi_types.UUID, params *AdvanceParams, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "id", id, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := "/api/v1/partner/orders/" + pathParam0 + "/status"
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPatch, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	if params != nil {
+
+		var headerParam0 string
+
+		headerParam0, err = runtime.StyleParamWithOptions("simple", false, "X-API-Key", params.XAPIKey, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("X-API-Key", headerParam0)
 
 	}
 
@@ -1102,6 +2115,111 @@ type ClientWithResponsesInterface interface {
 	// Corresponds with POST /api/v1/orders/{id}/cancel (the `Cancel` operationId).
 	CancelWithResponse(ctx context.Context, id openapi_types.UUID, params *CancelParams, reqEditors ...RequestEditorFn) (*CancelResponse, error)
 
+	// SetOpenWithBodyWithResponse Открыть или закрыть заведение
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with PATCH /api/v1/partner/availability (the `SetOpen` operationId).
+	SetOpenWithBodyWithResponse(ctx context.Context, params *SetOpenParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*SetOpenResponse, error)
+
+	// SetOpenWithResponse Открыть или закрыть заведение
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with PATCH /api/v1/partner/availability (the `SetOpen` operationId).
+	SetOpenWithResponse(ctx context.Context, params *SetOpenParams, body SetOpenJSONRequestBody, reqEditors ...RequestEditorFn) (*SetOpenResponse, error)
+
+	// SyncMenuWithBodyWithResponse Обновить позиции по внешнему коду
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with PUT /api/v1/partner/menu (the `SyncMenu` operationId).
+	SyncMenuWithBodyWithResponse(ctx context.Context, params *SyncMenuParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*SyncMenuResponse, error)
+
+	// SyncMenuWithResponse Обновить позиции по внешнему коду
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with PUT /api/v1/partner/menu (the `SyncMenu` operationId).
+	SyncMenuWithResponse(ctx context.Context, params *SyncMenuParams, body SyncMenuJSONRequestBody, reqEditors ...RequestEditorFn) (*SyncMenuResponse, error)
+
+	// EditItemWithBodyWithResponse Изменить цену или стоп-лист
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with PATCH /api/v1/partner/menu/{id} (the `EditItem` operationId).
+	EditItemWithBodyWithResponse(ctx context.Context, id openapi_types.UUID, params *EditItemParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*EditItemResponse, error)
+
+	// EditItemWithResponse Изменить цену или стоп-лист
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with PATCH /api/v1/partner/menu/{id} (the `EditItem` operationId).
+	EditItemWithResponse(ctx context.Context, id openapi_types.UUID, params *EditItemParams, body EditItemJSONRequestBody, reqEditors ...RequestEditorFn) (*EditItemResponse, error)
+
+	// SetStockWithBodyWithResponse Установить физический остаток
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with PATCH /api/v1/partner/menu/{id}/stock (the `SetStock` operationId).
+	SetStockWithBodyWithResponse(ctx context.Context, id openapi_types.UUID, params *SetStockParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*SetStockResponse, error)
+
+	// SetStockWithResponse Установить физический остаток
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with PATCH /api/v1/partner/menu/{id}/stock (the `SetStock` operationId).
+	SetStockWithResponse(ctx context.Context, id openapi_types.UUID, params *SetStockParams, body SetStockJSONRequestBody, reqEditors ...RequestEditorFn) (*SetStockResponse, error)
+
+	// QueueWithResponse Список заказов
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /api/v1/partner/orders (the `Queue` operationId).
+	QueueWithResponse(ctx context.Context, params *QueueParams, reqEditors ...RequestEditorFn) (*QueueResponse, error)
+
+	// InspectWithResponse Открыть заказ
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /api/v1/partner/orders/{id} (the `Inspect` operationId).
+	InspectWithResponse(ctx context.Context, id openapi_types.UUID, params *InspectParams, reqEditors ...RequestEditorFn) (*InspectResponse, error)
+
+	// AcceptWithResponse Принять заказ
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /api/v1/partner/orders/{id}/accept (the `Accept` operationId).
+	AcceptWithResponse(ctx context.Context, id openapi_types.UUID, params *AcceptParams, reqEditors ...RequestEditorFn) (*AcceptResponse, error)
+
+	// RejectWithBodyWithResponse Отклонить заказ
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /api/v1/partner/orders/{id}/reject (the `Reject` operationId).
+	RejectWithBodyWithResponse(ctx context.Context, id openapi_types.UUID, params *RejectParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*RejectResponse, error)
+
+	// RejectWithResponse Отклонить заказ
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /api/v1/partner/orders/{id}/reject (the `Reject` operationId).
+	RejectWithResponse(ctx context.Context, id openapi_types.UUID, params *RejectParams, body RejectJSONRequestBody, reqEditors ...RequestEditorFn) (*RejectResponse, error)
+
+	// AdvanceWithBodyWithResponse Изменить статус
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with PATCH /api/v1/partner/orders/{id}/status (the `Advance` operationId).
+	AdvanceWithBodyWithResponse(ctx context.Context, id openapi_types.UUID, params *AdvanceParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*AdvanceResponse, error)
+
+	// AdvanceWithResponse Изменить статус
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with PATCH /api/v1/partner/orders/{id}/status (the `Advance` operationId).
+	AdvanceWithResponse(ctx context.Context, id openapi_types.UUID, params *AdvanceParams, body AdvanceJSONRequestBody, reqEditors ...RequestEditorFn) (*AdvanceResponse, error)
+
 	// ListVenuesWithResponse Каталог заведений
 	//
 	// Returns a wrapper object for the known response body format(s).
@@ -1317,6 +2435,410 @@ func (r CancelResponse) StatusCode() int {
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
 func (r CancelResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type SetOpenResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *Error
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r SetOpenResponse) GetJSONDefault() *Error {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r SetOpenResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r SetOpenResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r SetOpenResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r SetOpenResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type SyncMenuResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *Error
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r SyncMenuResponse) GetJSONDefault() *Error {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r SyncMenuResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r SyncMenuResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r SyncMenuResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r SyncMenuResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type EditItemResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *Error
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r EditItemResponse) GetJSONDefault() *Error {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r EditItemResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r EditItemResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r EditItemResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r EditItemResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type SetStockResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *Error
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r SetStockResponse) GetJSONDefault() *Error {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r SetStockResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r SetStockResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r SetStockResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r SetStockResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type QueueResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *[]Ticket
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *Error
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r QueueResponse) GetJSON200() *[]Ticket {
+	return r.JSON200
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r QueueResponse) GetJSONDefault() *Error {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r QueueResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r QueueResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r QueueResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r QueueResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type InspectResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *Ticket
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *Error
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r InspectResponse) GetJSON200() *Ticket {
+	return r.JSON200
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r InspectResponse) GetJSONDefault() *Error {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r InspectResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r InspectResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r InspectResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r InspectResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type AcceptResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *Ticket
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *Error
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r AcceptResponse) GetJSON200() *Ticket {
+	return r.JSON200
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r AcceptResponse) GetJSONDefault() *Error {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r AcceptResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r AcceptResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r AcceptResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r AcceptResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type RejectResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *Ticket
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *Error
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r RejectResponse) GetJSON200() *Ticket {
+	return r.JSON200
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r RejectResponse) GetJSONDefault() *Error {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r RejectResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r RejectResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r RejectResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r RejectResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type AdvanceResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *Ticket
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *Error
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r AdvanceResponse) GetJSON200() *Ticket {
+	return r.JSON200
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r AdvanceResponse) GetJSONDefault() *Error {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r AdvanceResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r AdvanceResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r AdvanceResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r AdvanceResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
@@ -1593,6 +3115,201 @@ func (c *ClientWithResponses) CancelWithResponse(ctx context.Context, id openapi
 	return ParseCancelResponse(rsp)
 }
 
+// SetOpenWithBodyWithResponse Открыть или закрыть заведение
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with PATCH /api/v1/partner/availability (the `SetOpen` operationId).
+func (c *ClientWithResponses) SetOpenWithBodyWithResponse(ctx context.Context, params *SetOpenParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*SetOpenResponse, error) {
+	rsp, err := c.SetOpenWithBody(ctx, params, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseSetOpenResponse(rsp)
+}
+
+// SetOpenWithResponse Открыть или закрыть заведение
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with PATCH /api/v1/partner/availability (the `SetOpen` operationId).
+func (c *ClientWithResponses) SetOpenWithResponse(ctx context.Context, params *SetOpenParams, body SetOpenJSONRequestBody, reqEditors ...RequestEditorFn) (*SetOpenResponse, error) {
+	rsp, err := c.SetOpen(ctx, params, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseSetOpenResponse(rsp)
+}
+
+// SyncMenuWithBodyWithResponse Обновить позиции по внешнему коду
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with PUT /api/v1/partner/menu (the `SyncMenu` operationId).
+func (c *ClientWithResponses) SyncMenuWithBodyWithResponse(ctx context.Context, params *SyncMenuParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*SyncMenuResponse, error) {
+	rsp, err := c.SyncMenuWithBody(ctx, params, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseSyncMenuResponse(rsp)
+}
+
+// SyncMenuWithResponse Обновить позиции по внешнему коду
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with PUT /api/v1/partner/menu (the `SyncMenu` operationId).
+func (c *ClientWithResponses) SyncMenuWithResponse(ctx context.Context, params *SyncMenuParams, body SyncMenuJSONRequestBody, reqEditors ...RequestEditorFn) (*SyncMenuResponse, error) {
+	rsp, err := c.SyncMenu(ctx, params, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseSyncMenuResponse(rsp)
+}
+
+// EditItemWithBodyWithResponse Изменить цену или стоп-лист
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with PATCH /api/v1/partner/menu/{id} (the `EditItem` operationId).
+func (c *ClientWithResponses) EditItemWithBodyWithResponse(ctx context.Context, id openapi_types.UUID, params *EditItemParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*EditItemResponse, error) {
+	rsp, err := c.EditItemWithBody(ctx, id, params, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseEditItemResponse(rsp)
+}
+
+// EditItemWithResponse Изменить цену или стоп-лист
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with PATCH /api/v1/partner/menu/{id} (the `EditItem` operationId).
+func (c *ClientWithResponses) EditItemWithResponse(ctx context.Context, id openapi_types.UUID, params *EditItemParams, body EditItemJSONRequestBody, reqEditors ...RequestEditorFn) (*EditItemResponse, error) {
+	rsp, err := c.EditItem(ctx, id, params, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseEditItemResponse(rsp)
+}
+
+// SetStockWithBodyWithResponse Установить физический остаток
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with PATCH /api/v1/partner/menu/{id}/stock (the `SetStock` operationId).
+func (c *ClientWithResponses) SetStockWithBodyWithResponse(ctx context.Context, id openapi_types.UUID, params *SetStockParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*SetStockResponse, error) {
+	rsp, err := c.SetStockWithBody(ctx, id, params, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseSetStockResponse(rsp)
+}
+
+// SetStockWithResponse Установить физический остаток
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with PATCH /api/v1/partner/menu/{id}/stock (the `SetStock` operationId).
+func (c *ClientWithResponses) SetStockWithResponse(ctx context.Context, id openapi_types.UUID, params *SetStockParams, body SetStockJSONRequestBody, reqEditors ...RequestEditorFn) (*SetStockResponse, error) {
+	rsp, err := c.SetStock(ctx, id, params, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseSetStockResponse(rsp)
+}
+
+// QueueWithResponse Список заказов
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /api/v1/partner/orders (the `Queue` operationId).
+func (c *ClientWithResponses) QueueWithResponse(ctx context.Context, params *QueueParams, reqEditors ...RequestEditorFn) (*QueueResponse, error) {
+	rsp, err := c.Queue(ctx, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseQueueResponse(rsp)
+}
+
+// InspectWithResponse Открыть заказ
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /api/v1/partner/orders/{id} (the `Inspect` operationId).
+func (c *ClientWithResponses) InspectWithResponse(ctx context.Context, id openapi_types.UUID, params *InspectParams, reqEditors ...RequestEditorFn) (*InspectResponse, error) {
+	rsp, err := c.Inspect(ctx, id, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseInspectResponse(rsp)
+}
+
+// AcceptWithResponse Принять заказ
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /api/v1/partner/orders/{id}/accept (the `Accept` operationId).
+func (c *ClientWithResponses) AcceptWithResponse(ctx context.Context, id openapi_types.UUID, params *AcceptParams, reqEditors ...RequestEditorFn) (*AcceptResponse, error) {
+	rsp, err := c.Accept(ctx, id, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseAcceptResponse(rsp)
+}
+
+// RejectWithBodyWithResponse Отклонить заказ
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /api/v1/partner/orders/{id}/reject (the `Reject` operationId).
+func (c *ClientWithResponses) RejectWithBodyWithResponse(ctx context.Context, id openapi_types.UUID, params *RejectParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*RejectResponse, error) {
+	rsp, err := c.RejectWithBody(ctx, id, params, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseRejectResponse(rsp)
+}
+
+// RejectWithResponse Отклонить заказ
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /api/v1/partner/orders/{id}/reject (the `Reject` operationId).
+func (c *ClientWithResponses) RejectWithResponse(ctx context.Context, id openapi_types.UUID, params *RejectParams, body RejectJSONRequestBody, reqEditors ...RequestEditorFn) (*RejectResponse, error) {
+	rsp, err := c.Reject(ctx, id, params, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseRejectResponse(rsp)
+}
+
+// AdvanceWithBodyWithResponse Изменить статус
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with PATCH /api/v1/partner/orders/{id}/status (the `Advance` operationId).
+func (c *ClientWithResponses) AdvanceWithBodyWithResponse(ctx context.Context, id openapi_types.UUID, params *AdvanceParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*AdvanceResponse, error) {
+	rsp, err := c.AdvanceWithBody(ctx, id, params, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseAdvanceResponse(rsp)
+}
+
+// AdvanceWithResponse Изменить статус
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with PATCH /api/v1/partner/orders/{id}/status (the `Advance` operationId).
+func (c *ClientWithResponses) AdvanceWithResponse(ctx context.Context, id openapi_types.UUID, params *AdvanceParams, body AdvanceJSONRequestBody, reqEditors ...RequestEditorFn) (*AdvanceResponse, error) {
+	rsp, err := c.Advance(ctx, id, params, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseAdvanceResponse(rsp)
+}
+
 // ListVenuesWithResponse Каталог заведений
 //
 // Returns a wrapper object for the known response body format(s).
@@ -1777,6 +3494,287 @@ func ParseCancelResponse(rsp *http.Response) (*CancelResponse, error) {
 	return response, nil
 }
 
+// ParseSetOpenResponse parses an HTTP response from a SetOpenWithResponse call
+func ParseSetOpenResponse(rsp *http.Response) (*SetOpenResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &SetOpenResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case rsp.StatusCode == 204:
+		break // No content-type
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest Error
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseSyncMenuResponse parses an HTTP response from a SyncMenuWithResponse call
+func ParseSyncMenuResponse(rsp *http.Response) (*SyncMenuResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &SyncMenuResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case rsp.StatusCode == 204:
+		break // No content-type
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest Error
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseEditItemResponse parses an HTTP response from a EditItemWithResponse call
+func ParseEditItemResponse(rsp *http.Response) (*EditItemResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &EditItemResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case rsp.StatusCode == 204:
+		break // No content-type
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest Error
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseSetStockResponse parses an HTTP response from a SetStockWithResponse call
+func ParseSetStockResponse(rsp *http.Response) (*SetStockResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &SetStockResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case rsp.StatusCode == 204:
+		break // No content-type
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest Error
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseQueueResponse parses an HTTP response from a QueueWithResponse call
+func ParseQueueResponse(rsp *http.Response) (*QueueResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &QueueResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest []Ticket
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest Error
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseInspectResponse parses an HTTP response from a InspectWithResponse call
+func ParseInspectResponse(rsp *http.Response) (*InspectResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &InspectResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest Ticket
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest Error
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseAcceptResponse parses an HTTP response from a AcceptWithResponse call
+func ParseAcceptResponse(rsp *http.Response) (*AcceptResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &AcceptResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest Ticket
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest Error
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseRejectResponse parses an HTTP response from a RejectWithResponse call
+func ParseRejectResponse(rsp *http.Response) (*RejectResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &RejectResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest Ticket
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest Error
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseAdvanceResponse parses an HTTP response from a AdvanceWithResponse call
+func ParseAdvanceResponse(rsp *http.Response) (*AdvanceResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &AdvanceResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest Ticket
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest Error
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
 // ParseListVenuesResponse parses an HTTP response from a ListVenuesWithResponse call
 func ParseListVenuesResponse(rsp *http.Response) (*ListVenuesResponse, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
@@ -1923,6 +3921,33 @@ type ServerInterface interface {
 	// Cancel Отменить заказ
 	// (POST /api/v1/orders/{id}/cancel)
 	Cancel(w http.ResponseWriter, r *http.Request, id openapi_types.UUID, params CancelParams)
+	// SetOpen Открыть или закрыть заведение
+	// (PATCH /api/v1/partner/availability)
+	SetOpen(w http.ResponseWriter, r *http.Request, params SetOpenParams)
+	// SyncMenu Обновить позиции по внешнему коду
+	// (PUT /api/v1/partner/menu)
+	SyncMenu(w http.ResponseWriter, r *http.Request, params SyncMenuParams)
+	// EditItem Изменить цену или стоп-лист
+	// (PATCH /api/v1/partner/menu/{id})
+	EditItem(w http.ResponseWriter, r *http.Request, id openapi_types.UUID, params EditItemParams)
+	// SetStock Установить физический остаток
+	// (PATCH /api/v1/partner/menu/{id}/stock)
+	SetStock(w http.ResponseWriter, r *http.Request, id openapi_types.UUID, params SetStockParams)
+	// Queue Список заказов
+	// (GET /api/v1/partner/orders)
+	Queue(w http.ResponseWriter, r *http.Request, params QueueParams)
+	// Inspect Открыть заказ
+	// (GET /api/v1/partner/orders/{id})
+	Inspect(w http.ResponseWriter, r *http.Request, id openapi_types.UUID, params InspectParams)
+	// Accept Принять заказ
+	// (POST /api/v1/partner/orders/{id}/accept)
+	Accept(w http.ResponseWriter, r *http.Request, id openapi_types.UUID, params AcceptParams)
+	// Reject Отклонить заказ
+	// (POST /api/v1/partner/orders/{id}/reject)
+	Reject(w http.ResponseWriter, r *http.Request, id openapi_types.UUID, params RejectParams)
+	// Advance Изменить статус
+	// (PATCH /api/v1/partner/orders/{id}/status)
+	Advance(w http.ResponseWriter, r *http.Request, id openapi_types.UUID, params AdvanceParams)
 	// ListVenues Каталог заведений
 	// (GET /api/v1/restaurants)
 	ListVenues(w http.ResponseWriter, r *http.Request, params ListVenuesParams)
@@ -2104,6 +4129,504 @@ func (siw *ServerInterfaceWrapper) Cancel(w http.ResponseWriter, r *http.Request
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		siw.Handler.Cancel(w, r, id, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// SetOpen operation middleware
+func (siw *ServerInterfaceWrapper) SetOpen(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params SetOpenParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "X-API-Key" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("X-API-Key")]; found {
+		var XAPIKey string
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "X-API-Key", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "X-API-Key", valueList[0], &XAPIKey, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "X-API-Key", Err: err})
+			return
+		}
+
+		params.XAPIKey = XAPIKey
+
+	} else {
+		err := fmt.Errorf("Header parameter X-API-Key is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "X-API-Key", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.SetOpen(w, r, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// SyncMenu operation middleware
+func (siw *ServerInterfaceWrapper) SyncMenu(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params SyncMenuParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "X-API-Key" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("X-API-Key")]; found {
+		var XAPIKey string
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "X-API-Key", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "X-API-Key", valueList[0], &XAPIKey, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "X-API-Key", Err: err})
+			return
+		}
+
+		params.XAPIKey = XAPIKey
+
+	} else {
+		err := fmt.Errorf("Header parameter X-API-Key is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "X-API-Key", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.SyncMenu(w, r, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// EditItem operation middleware
+func (siw *ServerInterfaceWrapper) EditItem(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id openapi_types.UUID
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params EditItemParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "X-API-Key" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("X-API-Key")]; found {
+		var XAPIKey string
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "X-API-Key", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "X-API-Key", valueList[0], &XAPIKey, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "X-API-Key", Err: err})
+			return
+		}
+
+		params.XAPIKey = XAPIKey
+
+	} else {
+		err := fmt.Errorf("Header parameter X-API-Key is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "X-API-Key", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.EditItem(w, r, id, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// SetStock operation middleware
+func (siw *ServerInterfaceWrapper) SetStock(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id openapi_types.UUID
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params SetStockParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "X-API-Key" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("X-API-Key")]; found {
+		var XAPIKey string
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "X-API-Key", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "X-API-Key", valueList[0], &XAPIKey, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "X-API-Key", Err: err})
+			return
+		}
+
+		params.XAPIKey = XAPIKey
+
+	} else {
+		err := fmt.Errorf("Header parameter X-API-Key is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "X-API-Key", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.SetStock(w, r, id, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// Queue operation middleware
+func (siw *ServerInterfaceWrapper) Queue(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params QueueParams
+
+	// ------------- Optional query parameter "limit" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "limit", r.URL.Query(), &params.Limit, runtime.BindQueryParameterOptions{Type: "integer", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "limit"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "limit", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "offset" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "offset", r.URL.Query(), &params.Offset, runtime.BindQueryParameterOptions{Type: "integer", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "offset"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "offset", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "status" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "status", r.URL.Query(), &params.Status, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "status"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "status", Err: err})
+		}
+		return
+	}
+
+	headers := r.Header
+
+	// ------------- Required header parameter "X-API-Key" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("X-API-Key")]; found {
+		var XAPIKey string
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "X-API-Key", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "X-API-Key", valueList[0], &XAPIKey, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "X-API-Key", Err: err})
+			return
+		}
+
+		params.XAPIKey = XAPIKey
+
+	} else {
+		err := fmt.Errorf("Header parameter X-API-Key is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "X-API-Key", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.Queue(w, r, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// Inspect operation middleware
+func (siw *ServerInterfaceWrapper) Inspect(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id openapi_types.UUID
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params InspectParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "X-API-Key" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("X-API-Key")]; found {
+		var XAPIKey string
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "X-API-Key", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "X-API-Key", valueList[0], &XAPIKey, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "X-API-Key", Err: err})
+			return
+		}
+
+		params.XAPIKey = XAPIKey
+
+	} else {
+		err := fmt.Errorf("Header parameter X-API-Key is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "X-API-Key", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.Inspect(w, r, id, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// Accept operation middleware
+func (siw *ServerInterfaceWrapper) Accept(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id openapi_types.UUID
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params AcceptParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "X-API-Key" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("X-API-Key")]; found {
+		var XAPIKey string
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "X-API-Key", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "X-API-Key", valueList[0], &XAPIKey, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "X-API-Key", Err: err})
+			return
+		}
+
+		params.XAPIKey = XAPIKey
+
+	} else {
+		err := fmt.Errorf("Header parameter X-API-Key is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "X-API-Key", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.Accept(w, r, id, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// Reject operation middleware
+func (siw *ServerInterfaceWrapper) Reject(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id openapi_types.UUID
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params RejectParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "X-API-Key" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("X-API-Key")]; found {
+		var XAPIKey string
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "X-API-Key", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "X-API-Key", valueList[0], &XAPIKey, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "X-API-Key", Err: err})
+			return
+		}
+
+		params.XAPIKey = XAPIKey
+
+	} else {
+		err := fmt.Errorf("Header parameter X-API-Key is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "X-API-Key", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.Reject(w, r, id, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// Advance operation middleware
+func (siw *ServerInterfaceWrapper) Advance(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id openapi_types.UUID
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params AdvanceParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "X-API-Key" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("X-API-Key")]; found {
+		var XAPIKey string
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "X-API-Key", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "X-API-Key", valueList[0], &XAPIKey, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "X-API-Key", Err: err})
+			return
+		}
+
+		params.XAPIKey = XAPIKey
+
+	} else {
+		err := fmt.Errorf("Header parameter X-API-Key is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "X-API-Key", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.Advance(w, r, id, params)
 	}))
 
 	for _, middleware := range siw.HandlerMiddlewares {
@@ -2479,6 +5002,15 @@ func HandlerWithOptions(si ServerInterface, options StdHTTPServerOptions) http.H
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/api/v1/orders", wrapper.Create)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/orders/{id}", wrapper.GetOrder)
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/api/v1/orders/{id}/cancel", wrapper.Cancel)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/partner/orders", wrapper.Queue)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/partner/orders/{id}", wrapper.Inspect)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/api/v1/partner/orders/{id}/accept", wrapper.Accept)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/api/v1/partner/orders/{id}/reject", wrapper.Reject)
+	m.HandleFunc(http.MethodPatch+" "+options.BaseURL+"/api/v1/partner/orders/{id}/status", wrapper.Advance)
+	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/api/v1/partner/menu", wrapper.SyncMenu)
+	m.HandleFunc(http.MethodPatch+" "+options.BaseURL+"/api/v1/partner/menu/{id}", wrapper.EditItem)
+	m.HandleFunc(http.MethodPatch+" "+options.BaseURL+"/api/v1/partner/menu/{id}/stock", wrapper.SetStock)
+	m.HandleFunc(http.MethodPatch+" "+options.BaseURL+"/api/v1/partner/availability", wrapper.SetOpen)
 
 	return m
 }
@@ -2488,34 +5020,43 @@ func HandlerWithOptions(si ServerInterface, options StdHTTPServerOptions) http.H
 // const string: with thousands of chunks the chained `+` fold is several
 // times slower for the Go compiler than parsing a slice literal.
 var swaggerSpec = []string{
-	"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",
-	"us6fAwA=",
+	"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",
+	"7RTD9f4/AA==",
 }
 
 // decodeSpec returns the embedded OpenAPI spec as raw JSON bytes,
