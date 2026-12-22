@@ -23,7 +23,7 @@ type Server struct {
 }
 
 func New(pool *pgxpool.Pool) (*http.ServeMux, error) {
-	spec, err := contract.GetSwagger()
+	spec, err := contract.GetSpec()
 	if err != nil {
 		return nil, err
 	}

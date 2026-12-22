@@ -138,7 +138,7 @@ func (w *Worker) deliver(ctx context.Context, e db.OutboxEvent) error {
 	if err != nil {
 		return errors.New("endpoint unreachable")
 	}
-	defer res.Body.Close()
+	defer func() { _ = res.Body.Close() }()
 	if res.StatusCode/100 != 2 {
 		return fmt.Errorf("endpoint status %d", res.StatusCode)
 	}
