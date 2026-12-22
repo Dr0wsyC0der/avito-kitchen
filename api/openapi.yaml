@@ -297,6 +297,322 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+  /api/v1/partner/orders:
+    get:
+      operationId: Queue
+      summary: Список заказов
+      parameters:
+      - name: X-API-Key
+        in: header
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 100
+          pattern: \S
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 20
+      - name: offset
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 0
+          maximum: 100000
+          default: 0
+      - name: status
+        in: query
+        required: false
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 100
+          pattern: \S
+      responses:
+        '200':
+          description: Успешная операция
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Ticket'
+        default:
+          description: Ошибка запроса или операции
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/v1/partner/orders/{id}:
+    get:
+      operationId: Inspect
+      summary: Открыть заказ
+      parameters:
+      - name: X-API-Key
+        in: header
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 100
+          pattern: \S
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Успешная операция
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Ticket'
+        default:
+          description: Ошибка запроса или операции
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/v1/partner/orders/{id}/accept:
+    post:
+      operationId: Accept
+      summary: Принять заказ
+      parameters:
+      - name: X-API-Key
+        in: header
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 100
+          pattern: \S
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Успешная операция
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Ticket'
+        default:
+          description: Ошибка запроса или операции
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/v1/partner/orders/{id}/reject:
+    post:
+      operationId: Reject
+      summary: Отклонить заказ
+      parameters:
+      - name: X-API-Key
+        in: header
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 100
+          pattern: \S
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Rejection'
+      responses:
+        '200':
+          description: Успешная операция
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Ticket'
+        default:
+          description: Ошибка запроса или операции
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/v1/partner/orders/{id}/status:
+    patch:
+      operationId: Advance
+      summary: Изменить статус
+      parameters:
+      - name: X-API-Key
+        in: header
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 100
+          pattern: \S
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Progress'
+      responses:
+        '200':
+          description: Успешная операция
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Ticket'
+        default:
+          description: Ошибка запроса или операции
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/v1/partner/menu:
+    put:
+      operationId: SyncMenu
+      summary: Обновить позиции по внешнему коду
+      parameters:
+      - name: X-API-Key
+        in: header
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 100
+          pattern: \S
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Batch'
+      responses:
+        '204':
+          description: Успешная операция
+        default:
+          description: Ошибка запроса или операции
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/v1/partner/menu/{id}:
+    patch:
+      operationId: EditItem
+      summary: Изменить цену или стоп-лист
+      parameters:
+      - name: X-API-Key
+        in: header
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 100
+          pattern: \S
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Edit'
+      responses:
+        '204':
+          description: Успешная операция
+        default:
+          description: Ошибка запроса или операции
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/v1/partner/menu/{id}/stock:
+    patch:
+      operationId: SetStock
+      summary: Установить физический остаток
+      parameters:
+      - name: X-API-Key
+        in: header
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 100
+          pattern: \S
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Stock'
+      responses:
+        '204':
+          description: Успешная операция
+        default:
+          description: Ошибка запроса или операции
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/v1/partner/availability:
+    patch:
+      operationId: SetOpen
+      summary: Открыть или закрыть заведение
+      parameters:
+      - name: X-API-Key
+        in: header
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 100
+          pattern: \S
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Availability'
+      responses:
+        '204':
+          description: Успешная операция
+        default:
+          description: Ошибка запроса или операции
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
 components:
   schemas:
     Error:
@@ -578,3 +894,106 @@ components:
         order_id: 40000000-0000-4000-8000-000000000001
         token: example-only
         total: 15000
+    Rejection:
+      type: object
+      additionalProperties: false
+      required:
+      - reason
+      properties:
+        reason:
+          type: string
+          minLength: 1
+          maxLength: 100
+          pattern: \S
+    Progress:
+      type: object
+      additionalProperties: false
+      required:
+      - status
+      properties:
+        status:
+          type: string
+          enum:
+          - COOKING
+          - READY
+          - IN_DELIVERY
+          - DELIVERED
+    Listing:
+      type: object
+      additionalProperties: false
+      required:
+      - category
+      - name
+      - external_id
+      - price
+      - stock_quantity
+      - stopped
+      properties:
+        category:
+          type: string
+          minLength: 1
+          maxLength: 100
+          pattern: \S
+        name:
+          type: string
+          minLength: 1
+          maxLength: 100
+          pattern: \S
+        external_id:
+          type: string
+          minLength: 1
+          maxLength: 100
+          pattern: \S
+        price:
+          type: integer
+          format: int64
+          minimum: 1
+        stock_quantity:
+          type: integer
+          format: int32
+          minimum: 0
+          nullable: true
+        stopped:
+          type: boolean
+    Batch:
+      type: object
+      additionalProperties: false
+      required:
+      - items
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Listing'
+          minItems: 1
+          maxItems: 200
+    Edit:
+      type: object
+      additionalProperties: false
+      properties:
+        price:
+          type: integer
+          format: int64
+          minimum: 1
+        stopped:
+          type: boolean
+      minProperties: 1
+    Stock:
+      type: object
+      additionalProperties: false
+      required:
+      - stock_quantity
+      properties:
+        stock_quantity:
+          type: integer
+          format: int32
+          minimum: 0
+          nullable: true
+    Availability:
+      type: object
+      additionalProperties: false
+      required:
+      - is_open
+      properties:
+        is_open:
+          type: boolean

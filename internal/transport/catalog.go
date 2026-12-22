@@ -32,9 +32,9 @@ func New(pool *pgxpool.Pool) (*http.ServeMux, error) {
 		return nil, errors.New("invalid ORDER_TTL")
 	}
 	s := &Server{q: db.New(pool), store: kitchen.New(pool, ttl, app.Env("REPLAY_SECRET", "demo-replay"))}
-	return app.Routes(spec, api.Kitchen, contract.HandlerWithOptions(s, contract.StdHTTPServerOptions{ErrorHandlerFunc: func(w http.ResponseWriter, _ *http.Request, _ error) {
+	return app.Routes(spec, api.Kitchen, s.partner(contract.HandlerWithOptions(s, contract.StdHTTPServerOptions{ErrorHandlerFunc: func(w http.ResponseWriter, _ *http.Request, _ error) {
 		app.Error(w, 400, "INVALID_REQUEST", "Invalid parameter")
-	}})), nil
+	}}))), nil
 }
 func fail(w http.ResponseWriter, err error) {
 	var fault order.Fault
