@@ -242,7 +242,14 @@ func (q *Queries) OpenVenue(ctx context.Context, id string) (bool, error) {
 }
 
 const record = `-- name: Record :exec
-INSERT INTO order_status_history(order_id,version,status,actor) VALUES ($1,$2,$3,$4)
+WITH history AS (
+ INSERT INTO order_status_history(order_id,version,status,actor) VALUES ($1,$2,$3,$4)
+ RETURNING order_id,version,changed_at
+)
+INSERT INTO outbox_events(order_id,version,occurred_at)
+SELECT h.order_id,h.version,h.changed_at FROM history h
+JOIN orders o ON o.id=h.order_id JOIN restaurants r ON r.id=o.restaurant_id
+WHERE r.webhook_url<>''
 `
 
 type RecordParams struct {
