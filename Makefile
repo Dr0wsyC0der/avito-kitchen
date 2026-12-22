@@ -1,5 +1,5 @@
 help:
-	@echo "up down build logs fmt lint test test-unit test-race coverage check"
+	@echo "up down build logs fmt lint test test-unit test-race coverage check generate generate-sql migrate-up migrate-down seed test-integration"
 up:
 	docker compose up --build -d
 down:
@@ -22,3 +22,14 @@ coverage:
 check: build test lint
 	go vet ./...
 	docker compose config -q
+generate: generate-sql
+generate-sql:
+	docker run --rm -v "$(CURDIR):/src" -w /src sqlc/sqlc:1.30.0 generate
+migrate-up:
+	docker compose run --rm migrate up
+migrate-down:
+	docker compose run --rm migrate down 1
+seed:
+	docker compose run --rm seed
+test-integration:
+	go test -count=1 -tags=integration ./tests/integration
