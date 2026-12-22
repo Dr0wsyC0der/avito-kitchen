@@ -6,27 +6,58 @@ import (
 	"github.com/Dr0wsyC0der/avito-kitchen/api"
 	"github.com/Dr0wsyC0der/avito-kitchen/api/contract"
 	"github.com/Dr0wsyC0der/avito-kitchen/internal/app"
+	"github.com/Dr0wsyC0der/avito-kitchen/internal/kitchen"
 	"github.com/Dr0wsyC0der/avito-kitchen/internal/kitchen/db"
+	"github.com/Dr0wsyC0der/avito-kitchen/internal/order"
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 	"log/slog"
 	"net/http"
+	"time"
 )
 
-type Server struct{ q *db.Queries }
+type Server struct {
+	q     *db.Queries
+	store *kitchen.Store
+}
 
 func New(pool *pgxpool.Pool) (*http.ServeMux, error) {
 	spec, err := contract.GetSwagger()
 	if err != nil {
 		return nil, err
 	}
-	s := &Server{q: db.New(pool)}
+	ttl, err := time.ParseDuration(app.Env("ORDER_TTL", "5m"))
+	if err != nil || ttl < time.Millisecond {
+		return nil, errors.New("invalid ORDER_TTL")
+	}
+	s := &Server{q: db.New(pool), store: kitchen.New(pool, ttl, app.Env("REPLAY_SECRET", "demo-replay"))}
 	return app.Routes(spec, api.Kitchen, contract.HandlerWithOptions(s, contract.StdHTTPServerOptions{ErrorHandlerFunc: func(w http.ResponseWriter, _ *http.Request, _ error) {
 		app.Error(w, 400, "INVALID_REQUEST", "Invalid parameter")
 	}})), nil
 }
 func fail(w http.ResponseWriter, err error) {
+	var fault order.Fault
+	if errors.As(err, &fault) {
+		status := 409
+		message := "Operation conflicts with current state"
+		switch fault {
+		case order.Invalid, order.Missing:
+			status = 422
+			message = "Check quantities and item ownership"
+		case order.Forbidden:
+			status = 403
+			message = "Invalid guest token"
+		case order.Changed:
+			message = "Price changed, refresh menu and confirm again"
+		case order.Insufficient:
+			message = "Requested quantity is unavailable"
+		case order.Expired:
+			message = "Confirmation deadline exceeded"
+		}
+		app.Error(w, status, string(fault), message)
+		return
+	}
 	if errors.Is(err, pgx.ErrNoRows) {
 		app.Error(w, 404, "NOT_FOUND", "Resource not found")
 		return
