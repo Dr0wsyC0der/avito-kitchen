@@ -40,5 +40,16 @@ services:
       interval: 3s
       timeout: 2s
       retries: 20
+  worker:
+    build: .
+    command: ["worker"]
+    stop_grace_period: 15s
+    depends_on:
+      seed: {condition: service_completed_successfully}
+    environment:
+      DATABASE_URL: postgres://kitchen:local@db/kitchen?sslmode=disable
+      WEBHOOK_KEYS: '{"10000000-0000-4000-8000-000000000001":"${WEBHOOK_SECRET:-demo-sign}"}'
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+    healthcheck: *health
 volumes:
   kitchen-data:
