@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"github.com/Dr0wsyC0der/avito-kitchen/internal/kitchen"
 	"github.com/Dr0wsyC0der/avito-kitchen/internal/kitchen/db"
+	"github.com/Dr0wsyC0der/avito-kitchen/internal/metrics"
 	"github.com/Dr0wsyC0der/avito-kitchen/internal/order"
 	"github.com/Dr0wsyC0der/avito-kitchen/internal/webhook"
 	"github.com/jackc/pgx/v5/pgxpool"
@@ -52,6 +53,12 @@ func (w *Worker) Run(ctx context.Context) {
 	}
 }
 func (w *Worker) Tick(ctx context.Context) {
+	if m := metrics.From(ctx); m != nil {
+		if d, err := w.q.Depth(ctx); err == nil {
+			m.Depth.Set(float64(d.Pending))
+			m.Age.Set(d.Age)
+		}
+	}
 	ids, err := w.q.Due(ctx)
 	if err != nil {
 		slog.Error("deadline scan failed")
@@ -134,13 +141,26 @@ func (w *Worker) deliver(ctx context.Context, e db.OutboxEvent) error {
 	}
 	req.Header.Set("Content-Type", "application/json")
 	req.Header.Set("X-Signature", webhook.Sign(secret, data))
+	m := metrics.From(ctx)
+	if m != nil {
+		m.Attempts.Inc()
+	}
 	res, err := w.client.Do(req)
 	if err != nil {
+		if m != nil {
+			m.Failures.Inc()
+		}
 		return errors.New("endpoint unreachable")
 	}
 	defer func() { _ = res.Body.Close() }()
 	if res.StatusCode/100 != 2 {
+		if m != nil {
+			m.Failures.Inc()
+		}
 		return fmt.Errorf("endpoint status %d", res.StatusCode)
+	}
+	if m != nil {
+		m.Delivery.Observe(time.Since(e.OccurredAt).Seconds())
 	}
 	return nil
 }

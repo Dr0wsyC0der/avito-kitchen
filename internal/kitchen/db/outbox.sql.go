@@ -68,6 +68,23 @@ func (q *Queries) CleanKeys(ctx context.Context) error {
 	return err
 }
 
+const depth = `-- name: Depth :one
+SELECT count(*)::bigint AS pending,coalesce(extract(epoch FROM now()-min(occurred_at)),0)::float8 AS age
+FROM outbox_events WHERE state='pending'
+`
+
+type DepthRow struct {
+	Pending int64
+	Age     float64
+}
+
+func (q *Queries) Depth(ctx context.Context) (DepthRow, error) {
+	row := q.db.QueryRow(ctx, depth)
+	var i DepthRow
+	err := row.Scan(&i.Pending, &i.Age)
+	return i, err
+}
+
 const due = `-- name: Due :many
 SELECT id FROM orders WHERE status='CREATED' AND deadline<=now() ORDER BY deadline LIMIT 100
 `

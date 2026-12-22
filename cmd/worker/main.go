@@ -25,7 +25,7 @@ func start(ctx context.Context) error {
 	defer stop()
 	done := make(chan struct{})
 	go func() { defer close(done); outbox.New(pool, secrets).Run(ctx) }()
-	err = app.Serve(ctx, http.NewServeMux(), pool.Ping)
+	err = app.Serve(ctx, http.NewServeMux(), pool)
 	stop()
 	<-done
 	return err

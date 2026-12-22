@@ -10,6 +10,7 @@ import (
 	"encoding/json"
 	"errors"
 	"github.com/Dr0wsyC0der/avito-kitchen/internal/kitchen/db"
+	"github.com/Dr0wsyC0der/avito-kitchen/internal/metrics"
 	"github.com/Dr0wsyC0der/avito-kitchen/internal/order"
 	"github.com/Dr0wsyC0der/avito-kitchen/internal/storage"
 	"github.com/google/uuid"
@@ -90,6 +91,7 @@ func (s *Store) Create(ctx context.Context, b order.Basket, key string) (Receipt
 	}
 	hash := digest(string(body))
 	var result Receipt
+	created := false
 	err = storage.Within(ctx, s.pool, func(tx pgx.Tx) error {
 		q := db.New(tx)
 		// Блокировка действует до конца транзакции, включая случай ещё не созданной строки.
@@ -115,12 +117,21 @@ func (s *Store) Create(ctx context.Context, b order.Basket, key string) (Receipt
 		if err != nil {
 			return err
 		}
+		created = true
 		result = Receipt{uuid.NewString(), rand.Text(), quote.Total}
 		if err := s.insert(ctx, q, b, result, quote); err != nil {
 			return err
 		}
 		return q.Remember(ctx, db.RememberParams{Digest: digest(key), PayloadHash: hash, OrderID: result.ID, SealedToken: box.Seal(nil, nil, []byte(result.Token), hash)})
 	})
+	if m := metrics.From(ctx); m != nil {
+		if created && err == nil {
+			m.Orders.WithLabelValues("CREATED").Inc()
+		}
+		if errors.Is(err, order.Insufficient) {
+			m.Shortages.Inc()
+		}
+	}
 	return result, err
 }
 

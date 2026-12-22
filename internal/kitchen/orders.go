@@ -4,6 +4,7 @@ import (
 	"context"
 	"crypto/subtle"
 	"github.com/Dr0wsyC0der/avito-kitchen/internal/kitchen/db"
+	"github.com/Dr0wsyC0der/avito-kitchen/internal/metrics"
 	"github.com/Dr0wsyC0der/avito-kitchen/internal/order"
 	"github.com/Dr0wsyC0der/avito-kitchen/internal/storage"
 	"github.com/jackc/pgx/v5"
@@ -128,5 +129,11 @@ func (s *Store) Move(ctx context.Context, id string, a order.Action) (Ticket, er
 		result, err = ticket(ctx, q, row)
 		return err
 	})
+	if m := metrics.From(ctx); m != nil && err == nil {
+		m.Orders.WithLabelValues(result.Status).Inc()
+		if result.Status == "ACCEPTED" {
+			m.Confirmation.Observe(result.History[len(result.History)-1].At.Sub(result.Created).Seconds())
+		}
+	}
 	return result, err
 }

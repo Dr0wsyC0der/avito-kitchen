@@ -18,5 +18,5 @@ func start(ctx context.Context) error {
 	if err != nil {
 		return err
 	}
-	return app.Serve(ctx, mux, pool.Ping)
+	return app.Serve(ctx, mux, pool)
 }
