@@ -135,5 +135,18 @@ func (s *Store) insert(ctx context.Context, q *db.Queries, b order.Basket, resul
 			return err
 		}
 	}
+	var expected int64
+	for _, line := range quote.Items {
+		if line.Limited {
+			expected++
+		}
+	}
+	count, err := q.Reserve(ctx, row.ID)
+	if err != nil {
+		return err
+	}
+	if count != expected {
+		return order.Insufficient
+	}
 	return record(ctx, q, row, "guest")
 }

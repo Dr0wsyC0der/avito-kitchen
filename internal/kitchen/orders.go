@@ -113,6 +113,11 @@ func (s *Store) Move(ctx context.Context, id string, a order.Action) (Ticket, er
 		if err = a.Check(row.Status, row.Deadline, now); err != nil {
 			return err
 		}
+		if row.Status == "CREATED" {
+			if err = q.Settle(ctx, db.SettleParams{OrderID: id, Purchased: a.Target == "ACCEPTED"}); err != nil {
+				return err
+			}
+		}
 		row, err = q.UpdateOrder(ctx, db.UpdateOrderParams{ID: id, Status: a.Target, Reason: a.Reason, Version: row.Version})
 		if err != nil {
 			return err
