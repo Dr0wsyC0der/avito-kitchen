@@ -20,3 +20,7 @@ DELETE FROM idempotency_keys WHERE digest IN (SELECT digest FROM idempotency_key
 
 -- name: CleanEvents :exec
 DELETE FROM outbox_events WHERE id IN (SELECT id FROM outbox_events WHERE state='sent' AND occurred_at<now()-interval '7 days' LIMIT 500);
+
+-- name: Depth :one
+SELECT count(*)::bigint AS pending,coalesce(extract(epoch FROM now()-min(occurred_at)),0)::float8 AS age
+FROM outbox_events WHERE state='pending';

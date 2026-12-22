@@ -1,0 +1,180 @@
+{
+  "uid": "kitchen-business",
+  "title": "Business Overview",
+  "schemaVersion": 39,
+  "refresh": "5s",
+  "time": {
+    "from": "now-15m",
+    "to": "now"
+  },
+  "panels": [
+    {
+      "id": 1,
+      "title": "Переходы по статусам",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "kitchen"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by(status) (order_transitions_total)"
+        }
+      ],
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 12,
+        "h": 8
+      }
+    },
+    {
+      "id": 2,
+      "title": "Подтверждение p95, с",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "kitchen"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "histogram_quantile(0.95,sum by(le)(rate(order_confirmation_seconds_bucket[1m])))"
+        }
+      ],
+      "gridPos": {
+        "x": 12,
+        "y": 0,
+        "w": 12,
+        "h": 8
+      }
+    },
+    {
+      "id": 3,
+      "title": "События в очереди",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "kitchen"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "max(outbox_pending)"
+        }
+      ],
+      "gridPos": {
+        "x": 0,
+        "y": 8,
+        "w": 12,
+        "h": 8
+      }
+    },
+    {
+      "id": 4,
+      "title": "Возраст очереди, с",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "kitchen"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "max(outbox_oldest_seconds)"
+        }
+      ],
+      "gridPos": {
+        "x": 12,
+        "y": 8,
+        "w": 12,
+        "h": 8
+      }
+    },
+    {
+      "id": 5,
+      "title": "Попытки и ошибки webhook",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "kitchen"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "{__name__=~\"webhook_attempts_total|webhook_errors_total\",instance=\"worker:8080\"}"
+        }
+      ],
+      "gridPos": {
+        "x": 0,
+        "y": 16,
+        "w": 12,
+        "h": 8
+      }
+    },
+    {
+      "id": 6,
+      "title": "Доставка p95, с",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "kitchen"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "histogram_quantile(0.95,sum by(le)(rate(webhook_delivery_seconds_bucket[1m])))"
+        }
+      ],
+      "gridPos": {
+        "x": 12,
+        "y": 16,
+        "w": 12,
+        "h": 8
+      }
+    },
+    {
+      "id": 7,
+      "title": "Дефицит товара",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "kitchen"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(stock_shortages_total)"
+        }
+      ],
+      "gridPos": {
+        "x": 0,
+        "y": 24,
+        "w": 12,
+        "h": 8
+      }
+    },
+    {
+      "id": 8,
+      "title": "Доставлено событий в секунду",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "kitchen"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(rate(webhook_delivery_seconds_count[1m]))"
+        }
+      ],
+      "gridPos": {
+        "x": 12,
+        "y": 24,
+        "w": 12,
+        "h": 8
+      }
+    }
+  ]
+}

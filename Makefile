@@ -1,9 +1,9 @@
 help:
-	@echo "up down build logs fmt lint test test-unit test-race coverage check generate generate-api generate-sql migrate-up migrate-down seed test-integration"
+	@echo "up down monitoring build logs fmt lint test test-unit test-race coverage check generate generate-api generate-sql migrate-up migrate-down seed test-integration"
 up:
 	docker compose up --build -d
 down:
-	docker compose down
+	docker compose --profile monitoring down
 build:
 	go build ./...
 logs:
@@ -38,3 +38,5 @@ seed:
 	docker compose run --rm seed
 test-integration:
 	go test -count=1 -tags=integration ./tests/integration
+monitoring:
+	docker compose --profile monitoring up -d --build
