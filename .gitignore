@@ -1,0 +1,6 @@
+.env
+*.exe
+.coverage*
+interview-preparation.md
+.local/
+bin/
