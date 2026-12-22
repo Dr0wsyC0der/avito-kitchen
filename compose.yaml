@@ -1,0 +1,11 @@
+services:
+  api:
+    build: .
+    ports: ["127.0.0.1:${API_PORT:-8080}:8080"]
+    environment:
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+    healthcheck: &health
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8080/health/ready"]
+      interval: 3s
+      timeout: 2s
+      retries: 20

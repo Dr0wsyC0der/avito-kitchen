@@ -1,0 +1,8 @@
+.git
+.env
+.local
+bin
+*.exe
+.coverage*
+docs
+interview-preparation.md
