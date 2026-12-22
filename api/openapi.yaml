@@ -178,6 +178,125 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+  /api/v1/orders/preview:
+    post:
+      operationId: Preview
+      summary: Проверить корзину без резерва
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Basket'
+      responses:
+        '200':
+          description: Успешная операция
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Quote'
+        default:
+          description: Ошибка запроса или операции
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/v1/orders:
+    post:
+      operationId: Create
+      summary: Оформить заказ
+      parameters:
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          type: string
+          minLength: 32
+          maxLength: 100
+          pattern: ^[a-zA-Z0-9_-]+$
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Checkout'
+      responses:
+        '201':
+          description: Успешная операция
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Receipt'
+        default:
+          description: Ошибка запроса или операции
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/v1/orders/{id}:
+    get:
+      operationId: GetOrder
+      summary: Просмотр заказа
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: X-Order-Token
+        in: header
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 100
+          pattern: \S
+      responses:
+        '200':
+          description: Успешная операция
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Ticket'
+        default:
+          description: Ошибка запроса или операции
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/v1/orders/{id}/cancel:
+    post:
+      operationId: Cancel
+      summary: Отменить заказ
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: X-Order-Token
+        in: header
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 100
+          pattern: \S
+      responses:
+        '200':
+          description: Успешная операция
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Ticket'
+        default:
+          description: Ошибка запроса или операции
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
 components:
   schemas:
     Error:
@@ -248,3 +367,214 @@ components:
           nullable: true
         stopped:
           type: boolean
+    Line:
+      type: object
+      additionalProperties: false
+      required:
+      - item_id
+      - name
+      - external_id
+      - quantity
+      - price
+      properties:
+        item_id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        external_id:
+          type: string
+        quantity:
+          type: integer
+          format: int32
+          minimum: 0
+        price:
+          type: integer
+          format: int64
+          minimum: 1
+    Change:
+      type: object
+      additionalProperties: false
+      required:
+      - status
+      - actor
+      - changed_at
+      properties:
+        status:
+          type: string
+          enum:
+          - CREATED
+          - ACCEPTED
+          - REJECTED
+          - COOKING
+          - READY
+          - IN_DELIVERY
+          - DELIVERED
+          - CANCELLED
+          - TIMED_OUT
+        actor:
+          type: string
+        changed_at:
+          type: string
+          format: date-time
+    Ticket:
+      type: object
+      additionalProperties: false
+      required:
+      - id
+      - restaurant_id
+      - status
+      - version
+      - created_at
+      - deadline
+      - address
+      - reason
+      - total
+      - items
+      - history
+      properties:
+        id:
+          type: string
+          format: uuid
+        restaurant_id:
+          type: string
+          format: uuid
+        status:
+          type: string
+          enum:
+          - CREATED
+          - ACCEPTED
+          - REJECTED
+          - COOKING
+          - READY
+          - IN_DELIVERY
+          - DELIVERED
+          - CANCELLED
+          - TIMED_OUT
+        version:
+          type: integer
+          format: int32
+          minimum: 0
+        created_at:
+          type: string
+          format: date-time
+        deadline:
+          type: string
+          format: date-time
+        address:
+          type: string
+        reason:
+          type: string
+        total:
+          type: integer
+          format: int64
+          minimum: 1
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Line'
+        history:
+          type: array
+          items:
+            $ref: '#/components/schemas/Change'
+    Choice:
+      type: object
+      additionalProperties: false
+      required:
+      - item_id
+      - quantity
+      - price
+      properties:
+        item_id:
+          type: string
+          format: uuid
+        quantity:
+          type: integer
+          format: int32
+          minimum: 1
+          maximum: 1000
+        price:
+          type: integer
+          format: int64
+          minimum: 1
+    Basket:
+      type: object
+      additionalProperties: false
+      required:
+      - restaurant_id
+      - items
+      properties:
+        restaurant_id:
+          type: string
+          format: uuid
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Choice'
+          minItems: 1
+          maxItems: 100
+    Checkout:
+      type: object
+      additionalProperties: false
+      required:
+      - restaurant_id
+      - items
+      - address
+      properties:
+        restaurant_id:
+          type: string
+          format: uuid
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Choice'
+          minItems: 1
+          maxItems: 100
+        address:
+          type: string
+          minLength: 1
+          maxLength: 300
+          pattern: \S
+      example:
+        restaurant_id: 10000000-0000-4000-8000-000000000001
+        items:
+        - item_id: 30000000-0000-4000-8000-000000000001
+          price: 15000
+          quantity: 1
+        address: Москва, улица Примерная 1
+    Quote:
+      type: object
+      additionalProperties: false
+      required:
+      - total
+      - items
+      properties:
+        total:
+          type: integer
+          format: int64
+          minimum: 1
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Line'
+    Receipt:
+      type: object
+      additionalProperties: false
+      required:
+      - order_id
+      - token
+      - total
+      properties:
+        order_id:
+          type: string
+          format: uuid
+        token:
+          type: string
+        total:
+          type: integer
+          format: int64
+          minimum: 1
+      example:
+        order_id: 40000000-0000-4000-8000-000000000001
+        token: example-only
+        total: 15000

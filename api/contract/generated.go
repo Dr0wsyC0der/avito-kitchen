@@ -17,17 +17,135 @@ import (
 	"net/url"
 	"path"
 	"strings"
+	"time"
 
 	"github.com/getkin/kin-openapi/openapi3"
 	"github.com/oapi-codegen/runtime"
 	openapi_types "github.com/oapi-codegen/runtime/types"
 )
 
+// Defines values for ChangeStatus.
+const (
+	ChangeStatusACCEPTED   ChangeStatus = "ACCEPTED"
+	ChangeStatusCANCELLED  ChangeStatus = "CANCELLED"
+	ChangeStatusCOOKING    ChangeStatus = "COOKING"
+	ChangeStatusCREATED    ChangeStatus = "CREATED"
+	ChangeStatusDELIVERED  ChangeStatus = "DELIVERED"
+	ChangeStatusINDELIVERY ChangeStatus = "IN_DELIVERY"
+	ChangeStatusREADY      ChangeStatus = "READY"
+	ChangeStatusREJECTED   ChangeStatus = "REJECTED"
+	ChangeStatusTIMEDOUT   ChangeStatus = "TIMED_OUT"
+)
+
+// Valid indicates whether the value is a known member of the ChangeStatus enum.
+func (e ChangeStatus) Valid() bool {
+	switch e {
+	case ChangeStatusACCEPTED:
+		return true
+	case ChangeStatusCANCELLED:
+		return true
+	case ChangeStatusCOOKING:
+		return true
+	case ChangeStatusCREATED:
+		return true
+	case ChangeStatusDELIVERED:
+		return true
+	case ChangeStatusINDELIVERY:
+		return true
+	case ChangeStatusREADY:
+		return true
+	case ChangeStatusREJECTED:
+		return true
+	case ChangeStatusTIMEDOUT:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for TicketStatus.
+const (
+	TicketStatusACCEPTED   TicketStatus = "ACCEPTED"
+	TicketStatusCANCELLED  TicketStatus = "CANCELLED"
+	TicketStatusCOOKING    TicketStatus = "COOKING"
+	TicketStatusCREATED    TicketStatus = "CREATED"
+	TicketStatusDELIVERED  TicketStatus = "DELIVERED"
+	TicketStatusINDELIVERY TicketStatus = "IN_DELIVERY"
+	TicketStatusREADY      TicketStatus = "READY"
+	TicketStatusREJECTED   TicketStatus = "REJECTED"
+	TicketStatusTIMEDOUT   TicketStatus = "TIMED_OUT"
+)
+
+// Valid indicates whether the value is a known member of the TicketStatus enum.
+func (e TicketStatus) Valid() bool {
+	switch e {
+	case TicketStatusACCEPTED:
+		return true
+	case TicketStatusCANCELLED:
+		return true
+	case TicketStatusCOOKING:
+		return true
+	case TicketStatusCREATED:
+		return true
+	case TicketStatusDELIVERED:
+		return true
+	case TicketStatusINDELIVERY:
+		return true
+	case TicketStatusREADY:
+		return true
+	case TicketStatusREJECTED:
+		return true
+	case TicketStatusTIMEDOUT:
+		return true
+	default:
+		return false
+	}
+}
+
+// Basket defines model for Basket.
+type Basket struct {
+	Items        []Choice           `json:"items"`
+	RestaurantId openapi_types.UUID `json:"restaurant_id"`
+}
+
+// Change defines model for Change.
+type Change struct {
+	Actor     string       `json:"actor"`
+	ChangedAt time.Time    `json:"changed_at"`
+	Status    ChangeStatus `json:"status"`
+}
+
+// ChangeStatus defines model for Change.Status.
+type ChangeStatus string
+
+// Checkout Example: {"address":"Москва, улица Примерная 1","items":[{"item_id":"30000000-0000-4000-8000-000000000001","price":15000,"quantity":1}],"restaurant_id":"10000000-0000-4000-8000-000000000001"}
+type Checkout struct {
+	Address      string             `json:"address"`
+	Items        []Choice           `json:"items"`
+	RestaurantId openapi_types.UUID `json:"restaurant_id"`
+}
+
+// Choice defines model for Choice.
+type Choice struct {
+	ItemId   openapi_types.UUID `json:"item_id"`
+	Price    int64              `json:"price"`
+	Quantity int32              `json:"quantity"`
+}
+
 // Error defines model for Error.
 type Error struct {
 	Code      string `json:"code"`
 	Message   string `json:"message"`
 	RequestId string `json:"request_id"`
+}
+
+// Line defines model for Line.
+type Line struct {
+	ExternalId string             `json:"external_id"`
+	ItemId     openapi_types.UUID `json:"item_id"`
+	Name       string             `json:"name"`
+	Price      int64              `json:"price"`
+	Quantity   int32              `json:"quantity"`
 }
 
 // Product defines model for Product.
@@ -42,12 +160,58 @@ type Product struct {
 	Stopped           bool               `json:"stopped"`
 }
 
+// Quote defines model for Quote.
+type Quote struct {
+	Items []Line `json:"items"`
+	Total int64  `json:"total"`
+}
+
+// Receipt Example: {"order_id":"40000000-0000-4000-8000-000000000001","token":"example-only","total":15000}
+type Receipt struct {
+	OrderId openapi_types.UUID `json:"order_id"`
+	Token   string             `json:"token"`
+	Total   int64              `json:"total"`
+}
+
+// Ticket defines model for Ticket.
+type Ticket struct {
+	Address      string             `json:"address"`
+	CreatedAt    time.Time          `json:"created_at"`
+	Deadline     time.Time          `json:"deadline"`
+	History      []Change           `json:"history"`
+	Id           openapi_types.UUID `json:"id"`
+	Items        []Line             `json:"items"`
+	Reason       string             `json:"reason"`
+	RestaurantId openapi_types.UUID `json:"restaurant_id"`
+	Status       TicketStatus       `json:"status"`
+	Total        int64              `json:"total"`
+	Version      int32              `json:"version"`
+}
+
+// TicketStatus defines model for Ticket.Status.
+type TicketStatus string
+
 // Venue defines model for Venue.
 type Venue struct {
 	Id     openapi_types.UUID `json:"id"`
 	IsOpen bool               `json:"is_open"`
 	Kind   string             `json:"kind"`
 	Name   string             `json:"name"`
+}
+
+// CreateParams defines parameters for Create.
+type CreateParams struct {
+	IdempotencyKey string `json:"Idempotency-Key"`
+}
+
+// GetOrderParams defines parameters for GetOrder.
+type GetOrderParams struct {
+	XOrderToken string `json:"X-Order-Token"`
+}
+
+// CancelParams defines parameters for Cancel.
+type CancelParams struct {
+	XOrderToken string `json:"X-Order-Token"`
 }
 
 // ListVenuesParams defines parameters for ListVenues.
@@ -72,6 +236,12 @@ type SearchParams struct {
 	Offset *int   `form:"offset,omitempty" json:"offset,omitempty"`
 	Q      string `form:"q" json:"q"`
 }
+
+// CreateJSONRequestBody defines body for Create for application/json ContentType.
+type CreateJSONRequestBody = Checkout
+
+// PreviewJSONRequestBody defines body for Preview for application/json ContentType.
+type PreviewJSONRequestBody = Basket
 
 // RequestEditorFn is the function signature for the RequestEditor callback function
 type RequestEditorFn func(ctx context.Context, req *http.Request) error
@@ -147,6 +317,44 @@ func WithRequestEditorFn(fn RequestEditorFn) ClientOption {
 // The interface specification for the client above.
 type ClientInterface interface {
 
+	// CreateWithBody Оформить заказ
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /api/v1/orders (the `Create` operationId).
+	CreateWithBody(ctx context.Context, params *CreateParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// Create Оформить заказ
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /api/v1/orders (the `Create` operationId).
+	Create(ctx context.Context, params *CreateParams, body CreateJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// PreviewWithBody Проверить корзину без резерва
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /api/v1/orders/preview (the `Preview` operationId).
+	PreviewWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// Preview Проверить корзину без резерва
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /api/v1/orders/preview (the `Preview` operationId).
+	Preview(ctx context.Context, body PreviewJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GetOrder Просмотр заказа
+	//
+	// Corresponds with GET /api/v1/orders/{id} (the `GetOrder` operationId).
+	GetOrder(ctx context.Context, id openapi_types.UUID, params *GetOrderParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// Cancel Отменить заказ
+	//
+	// Corresponds with POST /api/v1/orders/{id}/cancel (the `Cancel` operationId).
+	Cancel(ctx context.Context, id openapi_types.UUID, params *CancelParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// ListVenues Каталог заведений
 	//
 	// Corresponds with GET /api/v1/restaurants (the `ListVenues` operationId).
@@ -166,6 +374,104 @@ type ClientInterface interface {
 	//
 	// Corresponds with GET /api/v1/search (the `Search` operationId).
 	Search(ctx context.Context, params *SearchParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+}
+
+// CreateWithBody Оформить заказ
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /api/v1/orders (the `Create` operationId).
+func (c *Client) CreateWithBody(ctx context.Context, params *CreateParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCreateRequestWithBody(c.Server, params, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// Create Оформить заказ
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /api/v1/orders (the `Create` operationId).
+func (c *Client) Create(ctx context.Context, params *CreateParams, body CreateJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCreateRequest(c.Server, params, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// PreviewWithBody Проверить корзину без резерва
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /api/v1/orders/preview (the `Preview` operationId).
+func (c *Client) PreviewWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewPreviewRequestWithBody(c.Server, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// Preview Проверить корзину без резерва
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /api/v1/orders/preview (the `Preview` operationId).
+func (c *Client) Preview(ctx context.Context, body PreviewJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewPreviewRequest(c.Server, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GetOrder Просмотр заказа
+//
+// Corresponds with GET /api/v1/orders/{id} (the `GetOrder` operationId).
+func (c *Client) GetOrder(ctx context.Context, id openapi_types.UUID, params *GetOrderParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetOrderRequest(c.Server, id, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// Cancel Отменить заказ
+//
+// Corresponds with POST /api/v1/orders/{id}/cancel (the `Cancel` operationId).
+func (c *Client) Cancel(ctx context.Context, id openapi_types.UUID, params *CancelParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCancelRequest(c.Server, id, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
 }
 
 // ListVenues Каталог заведений
@@ -226,6 +532,193 @@ func (c *Client) Search(ctx context.Context, params *SearchParams, reqEditors ..
 		return nil, err
 	}
 	return c.Client.Do(req)
+}
+
+// NewCreateRequest calls the generic Create builder with application/json body
+func NewCreateRequest(server string, params *CreateParams, body CreateJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := runtime.JSONMarshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewCreateRequestWithBody(server, params, "application/json", bodyReader)
+}
+
+// NewCreateRequestWithBody constructs an http.Request for the Create method, with any body, and a specified content type
+func NewCreateRequestWithBody(server string, params *CreateParams, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := "/api/v1/orders"
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	if params != nil {
+
+		var headerParam0 string
+
+		headerParam0, err = runtime.StyleParamWithOptions("simple", false, "Idempotency-Key", params.IdempotencyKey, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("Idempotency-Key", headerParam0)
+
+	}
+
+	return req, nil
+}
+
+// NewPreviewRequest calls the generic Preview builder with application/json body
+func NewPreviewRequest(server string, body PreviewJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := runtime.JSONMarshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewPreviewRequestWithBody(server, "application/json", bodyReader)
+}
+
+// NewPreviewRequestWithBody constructs an http.Request for the Preview method, with any body, and a specified content type
+func NewPreviewRequestWithBody(server string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := "/api/v1/orders/preview"
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewGetOrderRequest constructs an http.Request for the GetOrder method
+func NewGetOrderRequest(server string, id openapi_types.UUID, params *GetOrderParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "id", id, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := "/api/v1/orders/" + pathParam0
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+
+		var headerParam0 string
+
+		headerParam0, err = runtime.StyleParamWithOptions("simple", false, "X-Order-Token", params.XOrderToken, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("X-Order-Token", headerParam0)
+
+	}
+
+	return req, nil
+}
+
+// NewCancelRequest constructs an http.Request for the Cancel method
+func NewCancelRequest(server string, id openapi_types.UUID, params *CancelParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "id", id, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := "/api/v1/orders/" + pathParam0 + "/cancel"
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+
+		var headerParam0 string
+
+		headerParam0, err = runtime.StyleParamWithOptions("simple", false, "X-Order-Token", params.XOrderToken, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("X-Order-Token", headerParam0)
+
+	}
+
+	return req, nil
 }
 
 // NewListVenuesRequest constructs an http.Request for the ListVenues method
@@ -567,6 +1060,48 @@ func WithBaseURL(baseURL string) ClientOption {
 // ClientWithResponsesInterface is the interface specification for the client with responses above.
 type ClientWithResponsesInterface interface {
 
+	// CreateWithBodyWithResponse Оформить заказ
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /api/v1/orders (the `Create` operationId).
+	CreateWithBodyWithResponse(ctx context.Context, params *CreateParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*CreateResponse, error)
+
+	// CreateWithResponse Оформить заказ
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /api/v1/orders (the `Create` operationId).
+	CreateWithResponse(ctx context.Context, params *CreateParams, body CreateJSONRequestBody, reqEditors ...RequestEditorFn) (*CreateResponse, error)
+
+	// PreviewWithBodyWithResponse Проверить корзину без резерва
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /api/v1/orders/preview (the `Preview` operationId).
+	PreviewWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PreviewResponse, error)
+
+	// PreviewWithResponse Проверить корзину без резерва
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /api/v1/orders/preview (the `Preview` operationId).
+	PreviewWithResponse(ctx context.Context, body PreviewJSONRequestBody, reqEditors ...RequestEditorFn) (*PreviewResponse, error)
+
+	// GetOrderWithResponse Просмотр заказа
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /api/v1/orders/{id} (the `GetOrder` operationId).
+	GetOrderWithResponse(ctx context.Context, id openapi_types.UUID, params *GetOrderParams, reqEditors ...RequestEditorFn) (*GetOrderResponse, error)
+
+	// CancelWithResponse Отменить заказ
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /api/v1/orders/{id}/cancel (the `Cancel` operationId).
+	CancelWithResponse(ctx context.Context, id openapi_types.UUID, params *CancelParams, reqEditors ...RequestEditorFn) (*CancelResponse, error)
+
 	// ListVenuesWithResponse Каталог заведений
 	//
 	// Returns a wrapper object for the known response body format(s).
@@ -594,6 +1129,198 @@ type ClientWithResponsesInterface interface {
 	//
 	// Corresponds with GET /api/v1/search (the `Search` operationId).
 	SearchWithResponse(ctx context.Context, params *SearchParams, reqEditors ...RequestEditorFn) (*SearchResponse, error)
+}
+
+type CreateResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON201 the response for an HTTP 201 `application/json` response
+	JSON201 *Receipt
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *Error
+}
+
+// GetJSON201 returns the response for an HTTP 201 `application/json` response
+func (r CreateResponse) GetJSON201() *Receipt {
+	return r.JSON201
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r CreateResponse) GetJSONDefault() *Error {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r CreateResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r CreateResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r CreateResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r CreateResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type PreviewResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *Quote
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *Error
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r PreviewResponse) GetJSON200() *Quote {
+	return r.JSON200
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r PreviewResponse) GetJSONDefault() *Error {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r PreviewResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r PreviewResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r PreviewResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r PreviewResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type GetOrderResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *Ticket
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *Error
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GetOrderResponse) GetJSON200() *Ticket {
+	return r.JSON200
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r GetOrderResponse) GetJSONDefault() *Error {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r GetOrderResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GetOrderResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GetOrderResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GetOrderResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type CancelResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *Ticket
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *Error
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r CancelResponse) GetJSON200() *Ticket {
+	return r.JSON200
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r CancelResponse) GetJSONDefault() *Error {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r CancelResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r CancelResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r CancelResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r CancelResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
 }
 
 type ListVenuesResponse struct {
@@ -788,6 +1515,84 @@ func (r SearchResponse) ContentType() string {
 	return ""
 }
 
+// CreateWithBodyWithResponse Оформить заказ
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /api/v1/orders (the `Create` operationId).
+func (c *ClientWithResponses) CreateWithBodyWithResponse(ctx context.Context, params *CreateParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*CreateResponse, error) {
+	rsp, err := c.CreateWithBody(ctx, params, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseCreateResponse(rsp)
+}
+
+// CreateWithResponse Оформить заказ
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /api/v1/orders (the `Create` operationId).
+func (c *ClientWithResponses) CreateWithResponse(ctx context.Context, params *CreateParams, body CreateJSONRequestBody, reqEditors ...RequestEditorFn) (*CreateResponse, error) {
+	rsp, err := c.Create(ctx, params, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseCreateResponse(rsp)
+}
+
+// PreviewWithBodyWithResponse Проверить корзину без резерва
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /api/v1/orders/preview (the `Preview` operationId).
+func (c *ClientWithResponses) PreviewWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PreviewResponse, error) {
+	rsp, err := c.PreviewWithBody(ctx, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParsePreviewResponse(rsp)
+}
+
+// PreviewWithResponse Проверить корзину без резерва
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /api/v1/orders/preview (the `Preview` operationId).
+func (c *ClientWithResponses) PreviewWithResponse(ctx context.Context, body PreviewJSONRequestBody, reqEditors ...RequestEditorFn) (*PreviewResponse, error) {
+	rsp, err := c.Preview(ctx, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParsePreviewResponse(rsp)
+}
+
+// GetOrderWithResponse Просмотр заказа
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /api/v1/orders/{id} (the `GetOrder` operationId).
+func (c *ClientWithResponses) GetOrderWithResponse(ctx context.Context, id openapi_types.UUID, params *GetOrderParams, reqEditors ...RequestEditorFn) (*GetOrderResponse, error) {
+	rsp, err := c.GetOrder(ctx, id, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGetOrderResponse(rsp)
+}
+
+// CancelWithResponse Отменить заказ
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /api/v1/orders/{id}/cancel (the `Cancel` operationId).
+func (c *ClientWithResponses) CancelWithResponse(ctx context.Context, id openapi_types.UUID, params *CancelParams, reqEditors ...RequestEditorFn) (*CancelResponse, error) {
+	rsp, err := c.Cancel(ctx, id, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseCancelResponse(rsp)
+}
+
 // ListVenuesWithResponse Каталог заведений
 //
 // Returns a wrapper object for the known response body format(s).
@@ -838,6 +1643,138 @@ func (c *ClientWithResponses) SearchWithResponse(ctx context.Context, params *Se
 		return nil, err
 	}
 	return ParseSearchResponse(rsp)
+}
+
+// ParseCreateResponse parses an HTTP response from a CreateWithResponse call
+func ParseCreateResponse(rsp *http.Response) (*CreateResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &CreateResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 201:
+		var dest Receipt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON201 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest Error
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParsePreviewResponse parses an HTTP response from a PreviewWithResponse call
+func ParsePreviewResponse(rsp *http.Response) (*PreviewResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &PreviewResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest Quote
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest Error
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseGetOrderResponse parses an HTTP response from a GetOrderWithResponse call
+func ParseGetOrderResponse(rsp *http.Response) (*GetOrderResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GetOrderResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest Ticket
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest Error
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseCancelResponse parses an HTTP response from a CancelWithResponse call
+func ParseCancelResponse(rsp *http.Response) (*CancelResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &CancelResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest Ticket
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest Error
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
 }
 
 // ParseListVenuesResponse parses an HTTP response from a ListVenuesWithResponse call
@@ -974,6 +1911,18 @@ func ParseSearchResponse(rsp *http.Response) (*SearchResponse, error) {
 
 // ServerInterface represents all server handlers.
 type ServerInterface interface {
+	// Create Оформить заказ
+	// (POST /api/v1/orders)
+	Create(w http.ResponseWriter, r *http.Request, params CreateParams)
+	// Preview Проверить корзину без резерва
+	// (POST /api/v1/orders/preview)
+	Preview(w http.ResponseWriter, r *http.Request)
+	// GetOrder Просмотр заказа
+	// (GET /api/v1/orders/{id})
+	GetOrder(w http.ResponseWriter, r *http.Request, id openapi_types.UUID, params GetOrderParams)
+	// Cancel Отменить заказ
+	// (POST /api/v1/orders/{id}/cancel)
+	Cancel(w http.ResponseWriter, r *http.Request, id openapi_types.UUID, params CancelParams)
 	// ListVenues Каталог заведений
 	// (GET /api/v1/restaurants)
 	ListVenues(w http.ResponseWriter, r *http.Request, params ListVenuesParams)
@@ -996,6 +1945,173 @@ type ServerInterfaceWrapper struct {
 }
 
 type MiddlewareFunc func(http.Handler) http.Handler
+
+// Create operation middleware
+func (siw *ServerInterfaceWrapper) Create(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params CreateParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "Idempotency-Key" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Idempotency-Key")]; found {
+		var IdempotencyKey string
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Idempotency-Key", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Idempotency-Key", valueList[0], &IdempotencyKey, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Idempotency-Key", Err: err})
+			return
+		}
+
+		params.IdempotencyKey = IdempotencyKey
+
+	} else {
+		err := fmt.Errorf("Header parameter Idempotency-Key is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "Idempotency-Key", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.Create(w, r, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// Preview operation middleware
+func (siw *ServerInterfaceWrapper) Preview(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.Preview(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// GetOrder operation middleware
+func (siw *ServerInterfaceWrapper) GetOrder(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id openapi_types.UUID
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params GetOrderParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "X-Order-Token" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("X-Order-Token")]; found {
+		var XOrderToken string
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "X-Order-Token", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "X-Order-Token", valueList[0], &XOrderToken, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "X-Order-Token", Err: err})
+			return
+		}
+
+		params.XOrderToken = XOrderToken
+
+	} else {
+		err := fmt.Errorf("Header parameter X-Order-Token is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "X-Order-Token", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetOrder(w, r, id, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// Cancel operation middleware
+func (siw *ServerInterfaceWrapper) Cancel(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id openapi_types.UUID
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params CancelParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "X-Order-Token" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("X-Order-Token")]; found {
+		var XOrderToken string
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "X-Order-Token", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "X-Order-Token", valueList[0], &XOrderToken, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "X-Order-Token", Err: err})
+			return
+		}
+
+		params.XOrderToken = XOrderToken
+
+	} else {
+		err := fmt.Errorf("Header parameter X-Order-Token is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "X-Order-Token", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.Cancel(w, r, id, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
 
 // ListVenues operation middleware
 func (siw *ServerInterfaceWrapper) ListVenues(w http.ResponseWriter, r *http.Request) {
@@ -1359,6 +2475,10 @@ func HandlerWithOptions(si ServerInterface, options StdHTTPServerOptions) http.H
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/restaurants/{id}", wrapper.VenueByID)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/restaurants/{id}/menu", wrapper.Menu)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/search", wrapper.Search)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/api/v1/orders/preview", wrapper.Preview)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/api/v1/orders", wrapper.Create)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/orders/{id}", wrapper.GetOrder)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/api/v1/orders/{id}/cancel", wrapper.Cancel)
 
 	return m
 }
@@ -1368,21 +2488,34 @@ func HandlerWithOptions(si ServerInterface, options StdHTTPServerOptions) http.H
 // const string: with thousands of chunks the chained `+` fold is several
 // times slower for the Go compiler than parsing a slice literal.
 var swaggerSpec = []string{
-	"7FbNbuREEH6VUcHRip0EcfANBIcVi7TSSlx2V1HHrpmpxe52uttRRtFIyQqhPZErQggOvMCQJcJkN5NX",
-	"KL8R6vZMPJPxZBMBESKc/NPu+qq++r5qH0Ki8kJJlNZAfAgmGWIu/O3nWivtbkSakiUlRfZEqwK1JTQQ",
-	"90VmMIBi4ZULlqK72lGBEIOxmuQAxgHkaIwYdK9p3CvR2B1KO5Zn66QxhfhZA9CGW9r8IphvVrsvMbEu",
-	"9hOt0jKxdyxD7AvKxG6GO3ulkJbsyL3tK50LCzGQtNtbLguSlJc5xFEAssz8DoitLvEqE5IWB6hdKomw",
-	"OFB61MkBHljUUmTdJARA6VIGZUkpBKufSZF3c1xoSvB6ER9/tFjEZlfSGo0VpRZy3p73pmCsKgpcrGJX",
-	"qQyFXOml378MsMDSMiez0uaFBF0tarG7lPAVyhLvqINblkxmRxUou0oO4GuS3S1d06sukma1+1At3GqV",
-	"bjPJvvJhyTo1wif7ZFXvC7LJECUEsI/akJIQw+ZGtBG5TFw0URDEsL0RbWw7loUdegZCUVC4vxm2bfKv",
-	"B+gt5bgSjstHKcTwmIz1LBsfQYscLWoD8bNDIAe4V6IezcuJIaOcLASzmePipdgXZWYh3ooCyMXBTJhR",
-	"dLNMx0E3gOr3Da5BuAYQLWFEt8fYWwqfi4PHKAd22GZ99exZdYqGGJ4/f7oqpHUQs7b/wyheUosoK+59",
-	"4d1aKGkad2xFUTPzpUXZjNiiyCjxighfGiXbE8XdkcXcb/xQYx9i+CBsz56w+cyEjU3HV2kLrcWoUXaK",
-	"JtFU2Ea9/Et9zJd8Vr/mC57UJz2e+scjntTfclWfwDho232HNG/KrjkTu7L5qX7NFf/K5zzp8e884cv6",
-	"iKf1sXus+C1X1/LjylvdlHku3JkA/ANP6lc84bc85TdNjFM+49/4jC+44j/89x1+DA8pHa81pefz09Gj",
-	"z9Z40jm9FcFsJM/HT3OUtdS8ZxL+ZYXcQhgPQAjf80X9DU/rI343L6HH01VFVDcqIsxRlmtl8aVbvAdF",
-	"BP/h0b/wq/J3zeZ7GbHzf+KHOGR/dN6pv+vxpXPUuR+5Z/zGu62qT/jdkqcMCp0M15roabP8sH521s+C",
-	"/6X/r5b+zzzlqj7m8179iqd8yhMXgU8d3PjPAQA=",
+	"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",
+	"us6fAwA=",
 }
 
 // decodeSpec returns the embedded OpenAPI spec as raw JSON bytes,

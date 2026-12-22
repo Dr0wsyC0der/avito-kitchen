@@ -26,7 +26,7 @@ func database(t *testing.T) *pgxpool.Pool {
 	pool, err := storage.Open(ctx, url)
 	require.NoError(t, err)
 	t.Cleanup(pool.Close)
-	for _, file := range []string{"migrations/kitchen/000001_platform.up.sql", "migrations/kitchen/000001_platform.down.sql", "migrations/kitchen/000001_platform.up.sql", "deployments/seed.sql", "deployments/seed.sql"} {
+	for _, file := range []string{"migrations/kitchen/000001_platform.up.sql", "migrations/kitchen/000001_platform.down.sql", "migrations/kitchen/000001_platform.up.sql", "migrations/kitchen/000002_replay.up.sql", "deployments/seed.sql", "deployments/seed.sql"} {
 		data, err := os.ReadFile("../../" + file)
 		require.NoError(t, err)
 		_, err = pool.Exec(ctx, string(data))

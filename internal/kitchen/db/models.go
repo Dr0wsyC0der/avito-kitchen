@@ -15,6 +15,7 @@ type IdempotencyKey struct {
 	PayloadHash []byte
 	OrderID     string
 	ExpiresAt   time.Time
+	SealedToken []byte
 }
 
 type MenuCategory struct {
