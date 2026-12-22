@@ -1,5 +1,5 @@
 help:
-	@echo "up down build logs fmt lint test test-unit test-race coverage check generate generate-sql migrate-up migrate-down seed test-integration"
+	@echo "up down build logs fmt lint test test-unit test-race coverage check generate generate-api generate-sql migrate-up migrate-down seed test-integration"
 up:
 	docker compose up --build -d
 down:
@@ -22,7 +22,9 @@ coverage:
 check: build test lint
 	go vet ./...
 	docker compose config -q
-generate: generate-sql
+generate: generate-sql generate-api
+generate-api:
+	go run github.com/oapi-codegen/oapi-codegen/v2/cmd/oapi-codegen@v2.9.0 -config api/contract.yml api/openapi.yaml
 generate-sql:
 	docker run --rm -v "$(CURDIR):/src" -w /src sqlc/sqlc:1.30.0 generate
 migrate-up:

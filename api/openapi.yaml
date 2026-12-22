@@ -1,0 +1,250 @@
+openapi: 3.0.3
+info:
+  title: Avito Kitchen
+  version: 1.0.0
+paths:
+  /api/v1/restaurants:
+    get:
+      operationId: ListVenues
+      summary: Каталог заведений
+      parameters:
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 20
+      - name: offset
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 0
+          maximum: 100000
+          default: 0
+      - name: q
+        in: query
+        required: false
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 100
+          pattern: \S
+      - name: kind
+        in: query
+        required: false
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 100
+          pattern: \S
+      - name: open
+        in: query
+        required: false
+        schema:
+          type: boolean
+      responses:
+        '200':
+          description: Успешная операция
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Venue'
+        default:
+          description: Ошибка запроса или операции
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/v1/restaurants/{id}:
+    get:
+      operationId: VenueByID
+      summary: Информация о заведении
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Успешная операция
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Venue'
+        default:
+          description: Ошибка запроса или операции
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/v1/restaurants/{id}/menu:
+    get:
+      operationId: Menu
+      summary: Меню по категориям
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 20
+      - name: offset
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 0
+          maximum: 100000
+          default: 0
+      - name: category
+        in: query
+        required: false
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 100
+          pattern: \S
+      responses:
+        '200':
+          description: Успешная операция
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Product'
+        default:
+          description: Ошибка запроса или операции
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/v1/search:
+    get:
+      operationId: Search
+      summary: Поиск товаров
+      parameters:
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 20
+      - name: offset
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 0
+          maximum: 100000
+          default: 0
+      - name: q
+        in: query
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 100
+          pattern: \S
+      responses:
+        '200':
+          description: Успешная операция
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Product'
+        default:
+          description: Ошибка запроса или операции
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+components:
+  schemas:
+    Error:
+      type: object
+      additionalProperties: false
+      required:
+      - code
+      - message
+      - request_id
+      properties:
+        code:
+          type: string
+        message:
+          type: string
+        request_id:
+          type: string
+    Venue:
+      type: object
+      additionalProperties: false
+      required:
+      - id
+      - name
+      - kind
+      - is_open
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        kind:
+          type: string
+        is_open:
+          type: boolean
+    Product:
+      type: object
+      additionalProperties: false
+      required:
+      - id
+      - restaurant_id
+      - category
+      - external_id
+      - name
+      - price
+      - available_quantity
+      - stopped
+      properties:
+        id:
+          type: string
+          format: uuid
+        restaurant_id:
+          type: string
+          format: uuid
+        category:
+          type: string
+        external_id:
+          type: string
+        name:
+          type: string
+        price:
+          type: integer
+          format: int64
+          minimum: 1
+        available_quantity:
+          type: integer
+          format: int32
+          minimum: 0
+          nullable: true
+        stopped:
+          type: boolean
